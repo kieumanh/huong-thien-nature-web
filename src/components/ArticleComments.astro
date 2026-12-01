@@ -1,0 +1,46 @@
+---
+import AnimatedIcon from './AnimatedIcon.astro';
+import { commentLengthLimit, commentNameLimit, commentsApi } from '../data/article-comments';
+import { commentsCopy } from '../data/article-comments-copy';
+import type { Language } from '../data/site';
+import '../styles/article-comments.css';
+
+const { lang, slug } = Astro.props as { lang: Language; slug: string };
+const t = commentsCopy[lang];
+---
+<section id="comments" class="article-comments comments-panel" aria-labelledby="comments-title" data-article-comments data-language={lang} data-article={slug}>
+  <div class="comments-panel__heading">
+    <span class="comments-panel__mark"><AnimatedIcon name="chat" /></span>
+    <div><h2 id="comments-title">{t.title}</h2><p>{t.prompt}</p></div>
+  </div>
+  <div class="js-only">
+    <details data-comment-compose hidden>
+      <summary class="article-tool">{t.compose}</summary>
+      <form action={commentsApi} method="post" data-comment-form>
+        <fieldset class="comments-panel__fields">
+          <label for="comment-name">{t.name}</label>
+          <input id="comment-name" name="name" autocomplete="nickname" maxlength={commentNameLimit} required />
+          <label for="comment-body">{t.body}</label>
+          <textarea id="comment-body" name="body" rows="4" maxlength={commentLengthLimit} aria-describedby="comment-privacy" required></textarea>
+          <div class="comments-panel__honeypot" aria-hidden="true">
+            <label for="comment-website">Website</label><input id="comment-website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+          <p id="comment-privacy" class="comments-panel__note">{t.privacy}</p>
+          <div data-comment-verification></div>
+          <button class="article-tool" type="button" data-comment-verify-retry hidden>{t.verificationRetry}</button>
+          <button class="button" type="submit" disabled>{t.send}</button>
+        </fieldset>
+      </form>
+    </details>
+    <p class="comments-panel__status" role="status" data-comment-result></p>
+    <p class="comments-panel__note" data-comment-unavailable hidden>{t.unavailable}</p>
+    <ul class="article-comments__list" role="list" data-comment-list></ul>
+    <p class="comments-panel__status" role="status" data-comment-list-status>{t.loading}</p>
+    <button class="article-tool" type="button" data-comment-more hidden>{t.more}</button>
+    <button class="article-tool" type="button" data-comment-reload hidden>{t.retry}</button>
+  </div>
+  <noscript><p class="comments-panel__note">{t.noScript}</p></noscript>
+</section>
+<script>
+  import '../scripts/article-comments';
+</script>

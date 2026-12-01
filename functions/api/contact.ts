@@ -1,4 +1,4 @@
-import { configured, emailMessage, json, readBody, validatePayload, type ContactEnv } from '../_lib/contact.ts';
+import { configured, emailMessage, json, readBody, validatePayload, verifyTurnstile, type ContactEnv } from '../_lib/contact.ts';
 
 type Context = { request: Request; env: ContactEnv };
 
@@ -30,17 +30,9 @@ export async function onRequest({ request, env }: Context) {
   if (!configured(env)) return json({ ok: false, code: 'unavailable' }, 503);
 
   try {
-    const verificationResponse = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY!.trim(), response: payload.turnstileToken }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!verificationResponse.ok) return json({ ok: false, code: 'unavailable' }, 503);
-    const verification = await verificationResponse.json() as { success?: boolean; hostname?: string; action?: string };
-    if (verification.success !== true || verification.hostname !== new URL(request.url).hostname || verification.action !== 'contact') {
-      return json({ ok: false, code: 'verification_failed' }, 400);
-    }
+    const verification = await verifyTurnstile(request, env.TURNSTILE_SECRET_KEY!, payload.turnstileToken, 'contact');
+    if (verification === 'unavailable') return json({ ok: false, code: 'unavailable' }, 503);
+    if (verification !== 'verified') return json({ ok: false, code: 'verification_failed' }, 400);
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {

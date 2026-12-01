@@ -5,6 +5,14 @@
   "compatibility_date": "2026-10-07",
   "keep_vars": true,
   "vars": { "CONTACT_TO_EMAIL": "huongthiennature@gmail.com" },
+  "d1_databases": [
+    {
+      "binding": "COMMENTS_DB",
+      "database_name": "huong-thien-nature-comments",
+      "database_id": "4f7faab7-0493-4033-897c-a2e3223d7dd3"
+    }
+  ],
+  "triggers": { "crons": ["*/5 * * * *"] },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

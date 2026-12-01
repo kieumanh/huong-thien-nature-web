@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AnimatedIcon from '../../components/AnimatedIcon.astro';
+import { commentLengthLimit, moderationApi } from '../../data/article-comments';
+import '../../styles/article-comments.css';
+---
+<BaseLayout lang="vi" title="Quản lý bình luận | Hương Thiền Nature" description="Xem và xử lý bình luận trong Tản văn." noindex>
+  <main id="main-content" class="shell comment-moderation" data-comment-moderation>
+    <div class="comments-panel">
+      <header class="comments-panel__heading">
+        <span class="comments-panel__mark"><AnimatedIcon name="sprout" /></span>
+        <div><p>Hương Thiền Nature</p><h1>Quản lý bình luận</h1></div>
+      </header>
+      <a class="comment-moderation__article" data-moderation-article rel="noreferrer" hidden></a>
+      <div class="comment-moderation__preview" data-moderation-preview hidden>
+        <strong dir="auto" data-moderation-name></strong>
+        <p class="comments-panel__message" dir="auto" data-moderation-body></p>
+        <div class="comment-moderation__saved-reply" data-moderation-saved hidden>
+          <strong>Phản hồi đã đăng</strong>
+          <p class="comments-panel__message" dir="auto" data-moderation-saved-body></p>
+        </div>
+      </div>
+      <form action={moderationApi} method="post" data-moderation-form hidden>
+        <p class="comments-panel__note" data-moderation-note></p>
+        <fieldset class="comments-panel__fields">
+          <label for="moderation-reply" data-moderation-reply-label hidden>Phản hồi của Hương Thiền Nature</label>
+          <textarea id="moderation-reply" name="reply" rows="5" maxlength={commentLengthLimit} data-moderation-reply hidden disabled></textarea>
+          <button class="button" type="submit" data-moderation-submit></button>
+        </fieldset>
+      </form>
+      <p class="comments-panel__status" role="status" data-moderation-result></p>
+      <button class="article-tool" type="button" data-moderation-retry hidden>Thử lại</button>
+      <noscript><p class="comments-panel__note">Bạn cần bật JavaScript để xử lý bình luận.</p></noscript>
+    </div>
+  </main>
+</BaseLayout>
+<script>
+  import '../../scripts/comment-moderation';
+</script>

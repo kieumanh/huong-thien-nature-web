@@ -1,6 +1,6 @@
 # Cloudflare Worker deployment — Hương Thiền Nature
 
-Production architecture: GitHub `main` → Cloudflare Workers Builds → Astro build in `dist` → Worker Static Assets. The Worker handles `/api/contact`, `/api/contact-config` and `/api/shop-feed`; all other requests are served from the static asset binding. Cloudflare Pages remains a separate optional demo and is not the production Worker configuration.
+Production architecture: GitHub `main` → Cloudflare Workers Builds → Astro build in `dist` → Worker Static Assets. The Worker handles the contact, shop feed and journal comment APIs. Static pages use the asset binding. Cloudflare Pages remains a separate optional demo.
 
 ## Repository configuration
 
@@ -80,6 +80,14 @@ npm run dev:worker
 ## Shop feed (Zen Flow Inventory)
 
 `/api/shop-feed` proxies `https://zen-flow-inventory.huongthiennature.com/api/shop-feed` (read-only, published items only, cached 60 s). Override with the optional text variable `INVENTORY_FEED_URL` (https only). If the source is down the Worker answers 503 and the shop pages show their static fallback. `INVENTORY_SITE_TOKEN` and the old `/api/shop-stock` route no longer exist and can be deleted from Worker settings.
+
+## Bình luận Tản văn
+
+- Worker production dùng binding `COMMENTS_DB`. Áp dụng các migration trước khi phát hành mã sử dụng schema mới với `npx wrangler d1 migrations apply COMMENTS_DB --remote --config wrangler.worker.jsonc`. Dùng `--local` khi phát triển với Wrangler.
+- Cài `COMMENT_ADMIN_EMAIL` và `COMMENT_MODERATION_SECRET` trong cấu hình riêng của Worker. Khóa ký là chuỗi hex 64 ký tự từ 32 byte ngẫu nhiên. Đổi khóa sẽ làm hết hiệu lực các liên kết đã gửi. Giữ click tracking tắt cho tên miền gửi thư Resend.
+- Phần bình luận dùng chung `CONTACT_FROM_EMAIL`, `RESEND_API_KEY`, `TURNSTILE_SITE_KEY` và `TURNSTILE_SECRET_KEY` với form Liên hệ. Turnstile xác minh riêng action `article_comment`.
+- Mỗi lần gửi bình luận có một mã duy nhất. Worker ghi bình luận chờ duyệt vào D1 rồi gửi email. Lịch chạy 5 phút xử lý các thông báo đến hạn, tối đa 12 lần thử. Xem các bình luận còn `notification_due_at` và đã đạt 12 lần thử nếu Resend gặp lỗi kéo dài.
+- API công khai chỉ trả bình luận đã duyệt của từng bài và ngôn ngữ. Mỗi liên kết email chỉ cấp quyền xử lý một bình luận. Mở liên kết để xem trước, rồi xác nhận thao tác trên website.
 
 ## Security headers
 

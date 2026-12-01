@@ -1,3 +1,9 @@
+## 2.31.0 — Bình luận trong Tản văn
+
+- Mỗi bài Tản văn có phần bình luận theo phong cách Living Zen. Khách gửi với tên hiển thị và nội dung. Bình luận công khai sau khi được duyệt.
+- Email quản trị có ba nút **Duyệt**, **Bình luận** và **Xóa**. Đăng phản hồi cho bình luận đang chờ sẽ công khai cả hai cùng lúc.
+- Bình luận lưu trong Cloudflare D1. Worker xác minh Turnstile và lưu lịch gửi lại khi email gặp lỗi tạm thời.
+
 ## 2.30.4 — Logo chân trang tròn như đầu trang
 
 - Logo ở chân trang dùng cùng ảnh và kiểu cắt tròn với logo đầu trang (`huong-thien-logo-forest.webp`), thay cho logo tam giác nằm trong ô vuông bo góc.

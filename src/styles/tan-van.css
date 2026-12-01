@@ -135,7 +135,7 @@ html:not(.js) .js-only { display: none !important; }
 .reading-bar button:not(:disabled):hover, .reading-bar button[aria-pressed="true"] { border-color: var(--gold-deep); background: var(--gold-wash); }
 .reading-bar__exit { display: inline-flex; align-items: center; gap: .45rem; }
 
-html[data-reading="on"] :is(.topbar, .footer, .breadcrumbs, .related-articles, .seasonal-accent, .article-tools, .author-card, .article-pager) { display: none !important; }
+html[data-reading="on"] :is(.topbar, .footer, .breadcrumbs, .related-articles, .seasonal-accent, .article-tools, .author-card, .article-pager, .article-comments) { display: none !important; }
 html[data-reading="on"] .article-page { padding-top: clamp(1.25rem, 4vw, 2rem); }
 html[data-reading="on"] :is(.article-body, .article-header.shell) { width: min(40rem, calc(100% - 2 * var(--site-gutter))); }
 html[data-reading="on"] .article-body { font-size: calc(clamp(1.05rem, 1.5vw, 1.15rem) * var(--reading-scale, 1)); line-height: 1.95; text-wrap: pretty; }

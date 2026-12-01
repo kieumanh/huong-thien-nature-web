@@ -1,5 +1,6 @@
 """Tản văn in a real browser: search, sort, topics, "a chance encounter", reading mode, privacy, axe and layout."""
 from pathlib import Path
+from urllib.parse import urlencode
 import os, shutil, json
 from playwright.sync_api import sync_playwright
 from site_manifest import load_site_manifest
@@ -139,6 +140,7 @@ with sync_playwright() as p:
     toggle.click()
     assert page.evaluate('document.documentElement.dataset.reading') == 'on' and toggle.get_attribute('aria-pressed') == 'true'
     assert page.locator('.topbar').is_hidden() and page.locator('.footer').is_hidden() and page.locator('.related-articles').is_hidden()
+    assert page.locator('#comments').is_hidden()
     assert page.locator('[data-reading-bar]').is_visible() and page.evaluate('document.activeElement.hasAttribute("data-reading-exit")')
     assert page.locator('.music-dock').count() == 1, 'the one existing music player stays'
     page.locator('[data-reading-size="1"]').click()
@@ -188,6 +190,99 @@ with sync_playwright() as p:
     assert page.locator('.article-closing').inner_text() == 'May your day be peaceful enough to hear yourself.'
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     report.append('English article on a phone: share falls back to copying the canonical link, closing line is translated, no horizontal scroll')
+    context.close()
+
+    # ---------- Guest comment and email moderation on a phone ----------
+    context = browser.new_context(viewport={'width': 320, 'height': 820}, reduced_motion='reduce')
+    posted = []
+    moderated = []
+    feedback = {
+        'name': 'An & Trúc', 'body': 'Chia sẻ về <một khoảng dừng>.', 'createdAt': 1796100000000,
+        'reply': None, 'status': 'pending', 'articleTitle': 'Chữa lành là trở về', 'articlePath': ARTICLE['vi'],
+    }
+
+    def comments_response(route):
+        if route.request.method == 'POST':
+            posted.append(route.request.post_data_json)
+            route.fulfill(status=502 if len(posted) == 1 else 202, json={'ok': len(posted) > 1})
+            return
+        comments = [{key: feedback[key] for key in ['name', 'body', 'createdAt', 'reply']}] if feedback['status'] == 'approved' else []
+        route.fulfill(json={'ok': True, 'siteKey': 'browser-test', 'comments': comments, 'before': None})
+
+    def moderation_response(route):
+        payload = route.request.post_data_json
+        action = payload['action']
+        moderated.append(action)
+        assert route.request.method == 'POST' and route.request.headers['origin'] == base
+        assert 'token' not in route.request.url
+        if action == 'approve':
+            feedback['status'] = 'approved'
+        elif action == 'reply':
+            feedback['reply'] = {'body': payload['reply'], 'createdAt': feedback['createdAt']}
+        elif action == 'delete':
+            feedback.update(status='deleted', name='', body='', reply=None)
+        route.fulfill(json={'ok': True, 'comment': feedback})
+
+    context.route('**/api/article-comments*', comments_response)
+    context.route('**/api/comment-moderation', moderation_response)
+    context.route('https://challenges.cloudflare.com/turnstile/v0/api.js*', lambda r: r.fulfill(
+        content_type='application/javascript', body='''window.turnstile = {
+            render(root, options) {
+                this.options = options;
+                root.textContent = 'Test verification widget';
+                setTimeout(() => options.callback('browser-test-token'));
+                return 'comment-test';
+            }, reset() { this.options.callback('browser-test-token'); }
+        };''',
+    ))
+    page = context.new_page()
+    page.goto(base + ARTICLE['vi'] + '#comments', wait_until='domcontentloaded')
+    expect_comment_form = page.locator('#comments summary')
+    expect_comment_form.click()
+    page.get_by_label('Tên hiển thị').fill('An & Trúc')
+    page.get_by_label('Nội dung bình luận').fill(feedback['body'])
+    send = page.get_by_role('button', name='Gửi bình luận')
+    send.click()
+    page.get_by_text('Chưa xác nhận được bình luận đã gửi.', exact=False).wait_for()
+    assert page.get_by_label('Nội dung bình luận').input_value() == feedback['body']
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    problems += axe_violations(page, 'Comments form at 320px')
+    send.click()
+    page.get_by_text('Cảm ơn bạn đã chia sẻ. Bình luận của bạn đang chờ duyệt.').wait_for()
+    assert posted[0]['requestId'] == posted[1]['requestId']
+    assert posted[0]['article'] == 'healing-as-coming-home' and posted[0]['language'] == 'vi'
+    assert posted[0]['turnstileToken'] == 'browser-test-token' and not page.locator('[data-comment-list] li').count()
+
+    for action, button, success in [
+        ('approve', 'Xác nhận duyệt', 'Bình luận đã hiển thị dưới bài viết.'),
+        ('reply', 'Đăng phản hồi', 'Phản hồi đã hiển thị cùng bình luận dưới bài viết.'),
+        ('delete', 'Xác nhận xóa', 'Đã xóa bình luận này.'),
+    ]:
+        admin = context.new_page()
+        fragment = urlencode({'action': action, 'id': 'browser-test', 'token': 'browser-token'})
+        admin.goto(base + '/quan-ly-binh-luan/#' + fragment, wait_until='domcontentloaded')
+        confirm = admin.get_by_role('button', name=button)
+        confirm.wait_for()
+        assert moderated[-1] == 'view', 'opening the link only previews the comment'
+        if action == 'reply':
+            admin.get_by_label('Phản hồi của Hương Thiền Nature').fill('Cảm ơn bạn đã chia sẻ.')
+            problems += axe_violations(admin, 'Comment reply form at 320px')
+        confirm.click()
+        admin.get_by_text(success, exact=True).wait_for()
+        admin.close()
+        page.reload(wait_until='domcontentloaded')
+        if action == 'delete':
+            page.get_by_text('Chưa có bình luận nào.', exact=True).wait_for()
+        else:
+            message = page.locator('[data-comment-list] .comments-panel__message').first
+            message.wait_for()
+            assert message.inner_text() == feedback['body'] and message.locator('*').count() == 0
+            if action == 'reply':
+                page.get_by_text('Cảm ơn bạn đã chia sẻ.', exact=True).wait_for()
+    assert moderated == ['view', 'approve', 'view', 'reply', 'view', 'delete']
+    page.goto(base + ARTICLE['en'] + '#comments', wait_until='domcontentloaded')
+    page.get_by_text('Write a comment', exact=True).wait_for()
+    report.append('Comments: mobile guest submission and retry, plain-text rendering, all three private moderation actions, English form and accessibility')
     context.close()
 
     # ---------- Accessibility (axe) on the default views ----------
