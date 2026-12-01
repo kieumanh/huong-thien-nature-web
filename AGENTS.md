@@ -19,9 +19,10 @@ Website song ngữ Việt/Anh của hệ sinh thái Hương Thiền Nature: thi�
 
 ## Kiến trúc
 
-- Astro 7 (static output → `dist/`), TypeScript, Tailwind CSS 4, không có cơ sở dữ liệu, không đăng nhập, không thanh toán.
+- Astro 7 (static output → `dist/`), TypeScript, Tailwind CSS 4. Bình luận lưu trong D1. Website không yêu cầu đăng nhập và không có thanh toán.
 - Cloudflare **Worker + Static Assets** (`wrangler.worker.jsonc`, entry `src/worker.ts`). Worker chỉ xử lý `/api/*`:
   - `/api/contact`, `/api/contact-config`: form liên hệ (Resend + Turnstile, logic ở `functions/`).
+  - `/api/article-comments`, `/api/comment-moderation`: bình luận và kiểm duyệt Tản văn (`src/comments/`, D1, Resend, Turnstile). Worker gửi lại thông báo đến hạn qua Cron Trigger.
   - `/api/shop-feed`: proxy chỉ-đọc tới feed công khai của **Zen Flow Inventory** (`https://zen-flow-inventory.huongthiennature.com/api/shop-feed`, đổi được bằng biến tùy chọn `INVENTORY_FEED_URL`, https). Worker lọc theo danh sách trường cho phép (`src/data/shop-feed.ts`); nguồn lỗi → 503 và trang dùng danh mục dự phòng.
   - Mọi phản hồi `/api/*` đều có CSP `default-src 'none'`, nosniff, no-referrer (`hardenApi` trong `src/worker.ts`).
 - `wrangler.jsonc` là cấu hình **Pages demo**, KHÔNG dùng để deploy production.

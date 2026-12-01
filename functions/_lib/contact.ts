@@ -26,18 +26,35 @@ export interface ContactPayload {
 const emailPattern = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+export function validRequestId(value: string) {
+  return uuidPattern.test(value);
+}
+
 export function validEmail(value: string) {
   return value.length <= 254 && emailPattern.test(value) && !/[\u0000-\u001f\u007f]/.test(value);
 }
 
-export function configured(env: ContactEnv) {
+export function configured(env: ContactEnv, recipient = env.CONTACT_TO_EMAIL) {
   const sender = env.CONTACT_FROM_EMAIL?.trim() || '';
   const senderEmail = sender.match(/^[^<>\r\n]+<([^<>]+)>$/)?.[1] || sender;
   return Boolean(
     env.RESEND_API_KEY?.trim() && env.TURNSTILE_SECRET_KEY?.trim() &&
-    env.TURNSTILE_SITE_KEY?.trim() && validEmail(env.CONTACT_TO_EMAIL?.trim() || '') &&
+    env.TURNSTILE_SITE_KEY?.trim() && validEmail(recipient?.trim() || '') &&
     validEmail(senderEmail) && !/[\r\n]/.test(sender)
   );
+}
+
+export async function verifyTurnstile(request: Request, secret: string, token: string, action: string) {
+  const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ secret: secret.trim(), response: token }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) return 'unavailable';
+  const result = await response.json() as { success?: boolean; hostname?: string; action?: string };
+  return result.success === true && result.hostname === new URL(request.url).hostname && result.action === action
+    ? 'verified' : 'invalid';
 }
 
 export function validatePayload(value: unknown): ContactPayload | null {
@@ -56,7 +73,7 @@ export function validatePayload(value: unknown): ContactPayload | null {
   if (input.language !== 'vi' && input.language !== 'en') return null;
   if (input.consent !== true || input.website !== '') return null;
   if (!(input.turnstileToken as string).trim() || (input.turnstileToken as string).length > 2048) return null;
-  if (!uuidPattern.test(input.requestId as string)) return null;
+  if (!validRequestId(input.requestId as string)) return null;
   return {
     name, email, message, interest: input.interest as Interest,
     language: input.language, consent: true, website: '',

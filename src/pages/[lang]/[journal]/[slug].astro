@@ -4,6 +4,7 @@ import { articlePhotos } from "../../../data/article-photos";
 import { articleIllustrations } from '../../../data/editorial-illustrations';
 import { figuresFor } from '../../../data/article-figures';
 import AuthorProfile from '../../../components/AuthorProfile.astro';
+import ArticleComments from '../../../components/ArticleComments.astro';
 import ArticleCard from '../../../components/ArticleCard.astro';
 import { journeyPath } from '../../../data/journey-pages';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
@@ -160,6 +161,7 @@ const schema = {
             : <span class="article-sources__plain"><span>{source.title}</span></span>}</li>)}</ul>
         </section>}
         <AuthorProfile {lang} />
+        <ArticleComments {lang} slug={article.slug} />
         <nav class="article-pager" aria-label={copy.pager}>
           <a class="article-pager__link article-pager__link--previous" href={articlePath(lang, previous.slug)} rel="prev"><small><span aria-hidden="true">←</span> {copy.previous}</small><span>{previous.translations[lang].title}</span></a>
           <a class="article-pager__link article-pager__link--next" href={articlePath(lang, next.slug)} rel="next"><small>{copy.next} <span aria-hidden="true">→</span></small><span>{next.translations[lang].title}</span></a>

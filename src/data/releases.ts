@@ -16,6 +16,12 @@ type Release = {
 
 export const releases: Release[] = [
   {
+    version: '2.31.0',
+    date: '2026-12-01',
+    vi: ['Bình luận trong Tản văn', 'Bạn có thể để lại vài dòng dưới từng bài. Bình luận xuất hiện sau khi được duyệt và phản hồi của Hương Thiền Nature hiển thị ngay bên dưới.'],
+    en: ['Comments in the Journal', 'You can leave a note under each article. Comments appear after approval, with replies from Hương Thiền Nature shown underneath.'],
+  },
+  {
     version: '2.30.4',
     date: '2026-11-28',
     vi: ['Logo chân trang tròn như đầu trang', 'Logo ở chân trang dùng cùng ảnh và kiểu cắt tròn với logo đầu trang, cả ban ngày lẫn ban đêm.'],

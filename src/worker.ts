@@ -1,9 +1,12 @@
 import { normalizeFeed } from './data/shop-feed.ts';
 import { onRequest as handleContact } from '../functions/api/contact.ts';
 import { onRequestGet as handleContactConfig } from '../functions/api/contact-config.ts';
-import { json, type ContactEnv } from '../functions/_lib/contact.ts';
+import { json } from '../functions/_lib/contact.ts';
+import { commentsApi, moderationApi } from './data/article-comments.ts';
+import { deliverCommentNotifications, type CommentEnv } from './comments/email.ts';
+import { handleArticleComments, handleCommentModeration, type CommentContext } from './comments/routes.ts';
 
-interface WorkerEnv extends ContactEnv {
+interface WorkerEnv extends CommentEnv {
   /** Optional override of the Zen Flow Inventory public feed (https only). */
   INVENTORY_FEED_URL?: string;
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -44,14 +47,19 @@ function hardenApi(response: Response): Response {
 }
 
 const worker = {
-  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnv, ctx?: CommentContext): Promise<Response> {
     const { pathname } = new URL(request.url);
-    if (pathname.startsWith('/api/')) return hardenApi(await route(request, env, pathname));
-    return route(request, env, pathname);
+    if (pathname.startsWith('/api/')) return hardenApi(await route(request, env, pathname, ctx));
+    return env.ASSETS.fetch(request);
+  },
+  async scheduled(_event: unknown, env: WorkerEnv): Promise<void> {
+    await deliverCommentNotifications(env);
   },
 };
 
-async function route(request: Request, env: WorkerEnv, pathname: string): Promise<Response> {
+async function route(request: Request, env: WorkerEnv, pathname: string, ctx?: CommentContext): Promise<Response> {
+  if (pathname === commentsApi) return handleArticleComments(request, env, ctx);
+  if (pathname === moderationApi) return handleCommentModeration(request, env);
   if (pathname === '/api/contact') {
     return handleContact({ request, env });
   }
@@ -68,11 +76,7 @@ async function route(request: Request, env: WorkerEnv, pathname: string): Promis
     return shopFeed(request, env);
   }
 
-  if (pathname.startsWith('/api/')) {
-    return json({ ok: false, code: 'not_found' }, 404);
-  }
-
-  return env.ASSETS.fetch(request);
+  return json({ ok: false, code: 'not_found' }, 404);
 }
 
 export default worker;

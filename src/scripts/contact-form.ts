@@ -1,12 +1,5 @@
 import { contactCopy } from '../data/contact';
-
-type Turnstile = {
-  render: (container: HTMLElement, options: Record<string, unknown>) => string;
-  reset: (widget: string) => void;
-};
-declare global {
-  interface Window { turnstile?: Turnstile; }
-}
+import { loadTurnstile } from './turnstile';
 
 const enquiryTopics: Record<string, { vi: string; en: string; interest: 'courses' | 'other' }> = {
   tarot: {
@@ -146,19 +139,9 @@ async function setup(form: HTMLFormElement) {
     const response = await fetch('/api/contact-config', { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
     const config = await response.json() as { available?: boolean; siteKey?: string };
     if (!response.ok || config.available !== true || typeof config.siteKey !== 'string' || !config.siteKey) throw new Error('unavailable');
-    await new Promise<void>((resolve, reject) => {
-      if (window.turnstile) { resolve(); return; }
-      const script = document.createElement('script');
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.async = true;
-      const timer = setTimeout(() => reject(new Error('verification unavailable')), 15_000);
-      script.onload = () => { clearTimeout(timer); resolve(); };
-      script.onerror = () => { clearTimeout(timer); reject(new Error('verification unavailable')); };
-      document.head.append(script);
-    });
-    if (!window.turnstile) throw new Error('verification unavailable');
+    const turnstile = await loadTurnstile();
     fieldset.disabled = false;
-    widget = window.turnstile.render(verification, {
+    widget = turnstile.render(verification, {
       // The compact widget fits a padded form even on a 320 px screen.
       sitekey: config.siteKey, action: 'contact', theme: 'light', size: window.matchMedia('(min-width: 480px)').matches ? 'normal' : 'compact', language: lang,
       'response-field': false,

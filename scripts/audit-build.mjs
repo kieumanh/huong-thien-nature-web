@@ -3,6 +3,7 @@ import { readdir, readFile, access } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articles as articleEntries, articlePath, journalPath } from '../src/data/articles.ts';
+import { moderationPage } from '../src/data/article-comments.ts';
 import { products, productPath, shopPath } from '../src/data/products.ts';
 import { journeyPageKeys, journeyPath } from '../src/data/journey-pages.ts';
 import { courses, coursePath } from '../src/data/courses.ts';
@@ -22,9 +23,11 @@ async function collect(directory) {
   }
 }
 await collect(dist);
-assert.equal(files.length, (articleEntries.length + journeyPageKeys.length + courses.length) * 2 + 14 + (products.length + 1 + shopThemes.length) * 2, 'Build must contain both shop catalogues, every theme space, every product translation and all existing pages');
+assert.equal(files.length, (articleEntries.length + journeyPageKeys.length + courses.length) * 2 + 15 + (products.length + 1 + shopThemes.length) * 2, 'Build must contain every public page and the comment moderation page');
 const sitemap = await readFile(join(dist, 'sitemap.xml'), 'utf8');
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+assert(!locations.includes(base + moderationPage), 'Comment moderation must stay out of the sitemap');
+assert((await readFile(join(dist, moderationPage, 'index.html'), 'utf8')).includes('name="robots" content="noindex, follow"'), 'The comment moderation page must opt out of indexing');
 assert.equal(new Set(locations).size, (articleEntries.length + products.length + shopThemes.length + journeyPageKeys.length + courses.length + 5) * 2, 'Sitemap must list all localized pages and products');
 for (const course of courses) {
   for (const lang of ['vi', 'en']) {
@@ -96,6 +99,7 @@ for (const file of files) {
     if (/\/(journal|tan-van)\/[^/]+\/$/.test(route)) {
       articles++;
       assert([...html.matchAll(/<h2\b/g)].length >= 4, `Article content missing on ${route}`);
+      assert(html.includes('id="comments"') && html.includes(`data-article="${article.slug}"`), `Comment form missing on ${route}`);
     } else if (route === journalPath(lang)) {
       assert.equal([...html.matchAll(/<article\b/g)].length, articleEntries.length, `Journal listing must include every article on ${route}`);
     }
