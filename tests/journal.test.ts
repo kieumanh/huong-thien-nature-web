@@ -231,3 +231,13 @@ test('the built library links to each book and renders its complete timeline', {
     }
   }
 });
+
+
+test('each book has a compact local WebP cover', () => {
+  for (const book of journalBooks) {
+    const image = readFileSync(new URL('../public' + bookCover(book), import.meta.url));
+    assert.equal(image.subarray(0, 4).toString(), 'RIFF');
+    assert.equal(image.subarray(8, 12).toString(), 'WEBP');
+    assert.ok(image.length > 1000 && image.length < 100_000, book.id);
+  }
+});

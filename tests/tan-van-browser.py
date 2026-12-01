@@ -307,12 +307,16 @@ with sync_playwright() as p:
         page.get_by_role('link', name='Thư viện sách', exact=True).click()
         assert page.url.endswith('/vi/tan-van/thu-vien/')
         assert page.locator('.book-card').count() == 5
+        if width in [320, 1440]:
+            problems += axe_violations(page, f'Book library @{width}')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.get_by_role('link', name='Trở về làm bạn với mình', exact=True).click()
         book_url = page.url
         assert page.locator('.book-timeline [data-book-chapter]').count() == 3
         planned = page.locator('.book-timeline [data-chapter-state="planned"]')
         assert planned.count() == 2 and planned.locator('a').count() == 0
+        if width in [320, 1440]:
+            problems += axe_violations(page, f'Book contents @{width}')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.locator('[data-book-resume]').click()
         assert '?book=tro-ve-lam-ban-voi-minh' in page.url
@@ -339,6 +343,11 @@ with sync_playwright() as p:
         assert page.locator('.book-timeline [data-chapter-state="read"]').count() == 1
         page.goto(base + ARTICLE['vi'], wait_until='domcontentloaded')
         assert page.locator('.book-reader').is_hidden() and page.locator('.article-pager').is_visible()
+        if width == 820:
+            page.goto(base + '/en/journal/library/', wait_until='domcontentloaded')
+            page.get_by_role('link', name='Coming Home to Yourself', exact=True).click()
+            page.get_by_role('link', name='Continue reading', exact=True).wait_for()
+            assert page.locator('[data-book-count]').inner_text() == '1/3'
         context.close()
     report.append('Library at 320/820/1440 px: five books, planned chapters, last section, shared comments, reading progress and separate journal view')
 
