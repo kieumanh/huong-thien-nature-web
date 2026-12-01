@@ -1,0 +1,37 @@
+---
+import type { Language } from '../data/site';
+import type { JournalChapter } from '../data/journal-books';
+import { booksCopy } from '../data/journal-books-copy';
+
+interface Props {
+  lang: Language;
+  chapters: JournalChapter[];
+  current?: string;
+}
+const { lang, chapters, current } = Astro.props;
+const t = booksCopy[lang];
+---
+<ol class="book-timeline" role="list">
+  {chapters.map(chapter => {
+    const slug = chapter.kind === 'published' ? chapter.article.slug : undefined;
+    const active = slug !== undefined && slug === current;
+    const state = slug ? active ? 'reading' : 'unread' : 'planned';
+    return (
+      <li data-book-chapter={slug} data-chapter-state={state}>
+        <span class="book-timeline__node" aria-hidden="true">{chapter.number}</span>
+        <div class="book-timeline__entry">
+          <span class="book-timeline__number">{t.chapter} {chapter.number}</span>
+          {chapter.kind === 'published'
+            ? <a href={chapter.href} aria-current={active ? 'step' : undefined}>{chapter.title}</a>
+            : <span class="book-timeline__planned">{chapter.title}</span>}
+          {chapter.kind === 'published' ? (
+            <small class="book-timeline__meta">
+              <span>{lang === 'vi' ? chapter.article.minutesVi ?? chapter.article.minutes : chapter.article.minutes} {t.chapterTime}</span>
+              <span data-book-chapter-status hidden>{active ? t.reading : t.unread}</span>
+            </small>
+          ) : <small class="book-timeline__meta">{t.inWriting}</small>}
+        </div>
+      </li>
+    );
+  })}
+</ol>

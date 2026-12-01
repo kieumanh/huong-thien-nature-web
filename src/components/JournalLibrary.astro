@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import ContemplativeScene from './ContemplativeScene.astro';
+import JournalViewTabs from './JournalViewTabs.astro';
+import BookProgress from './BookProgress.astro';
+import { journalPath } from '../data/articles';
+import { bookCover, bookPath, booksPath, bookViewData, chaptersFor, isPublishedChapter, journalBooks } from '../data/journal-books';
+import { booksCopy } from '../data/journal-books-copy';
+import type { Language } from '../data/site';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = booksCopy[lang];
+const alternatePath = booksPath(lang === 'vi' ? 'en' : 'vi');
+---
+<BaseLayout {lang} title={t.library + ' | Hương Thiền Nature'} description={t.description} {alternatePath} pageType="CollectionPage">
+  <Header {lang} {alternatePath} />
+  <main id="main-content" tabindex="-1" class="journal-library">
+    <header class="shell book-library-header">
+      <ContemplativeScene motif="mandala" />
+      <Breadcrumb {lang} current={t.library} parent={{ label: t.journal, href: journalPath(lang) }} />
+      <JournalViewTabs {lang} view="library" />
+      <h1>{t.library}</h1>
+      <p class="lead">{t.description}</p>
+    </header>
+
+    <ul class="shell book-shelf" role="list" aria-label={t.library}>
+      {journalBooks.map(book => {
+        const chapters = chaptersFor(book, lang);
+        const published = chapters.filter(isPublishedChapter).length;
+        return (
+          <li class="book-card zen-card" {...bookViewData(book, lang, chapters)}>
+            <figure class="book-cover">
+              <img src={bookCover(book)} alt={book.coverAlt[lang]} width="408" height="510" loading="lazy" decoding="async" />
+            </figure>
+            <div class="book-card__body">
+              <h2><a href={bookPath(lang, book)}>{book.title[lang]}</a></h2>
+              <p>{book.description[lang]}</p>
+              <p class="book-counts">{published} {t.published} <span aria-hidden="true">·</span> {chapters.length - published} {t.planned}</p>
+              <BookProgress {lang} total={published} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </main>
+  <Footer {lang} />
+</BaseLayout>

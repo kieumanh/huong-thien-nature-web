@@ -1,6 +1,7 @@
 import { shopThemes, themePath } from '../src/data/shop-themes.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { bookPath, booksPath, journalBooks } from '../src/data/journal-books.ts';
 import { searchRecords, normalizeSearch } from '../src/scripts/search-engine.ts';
 import { buildSearchIndex } from '../src/data/search.ts';
 import { courses, coursePath } from '../src/data/courses.ts';
@@ -9,7 +10,7 @@ import { journeyPageKeys, journeyPath } from '../src/data/journey-pages.ts';
 import { products, productPath } from '../src/data/products.ts';
 import { philosophyValues } from '../src/data/philosophy.ts';
 test('Vietnamese accents and đ are optional',()=>{assert.equal(normalizeSearch('THIỀN ĐỊNH'),'thien dinh');const index=buildSearchIndex('vi');assert.deepEqual(searchRecords(index,'hơi thở'),searchRecords(index,'hoi tho'));assert(searchRecords(index,'hoi tho').length>0);});
-test('index covers every article, product, catalogue and project section in each language',()=>{for(const lang of ['vi','en'] as const){const data=buildSearchIndex(lang);const count=articles.length+products.length+journeyPageKeys.length+courses.length+2+shopThemes.length+philosophyValues.length;assert.equal(data.length,count);assert.equal(new Set(data.map(row=>row.url)).size,count);assert(courses.every(course => data.some(row => row.url === coursePath(lang, course))));assert(shopThemes.every(theme => data.some(row => row.url === themePath(lang, theme))));assert(data.every(row=>row.url.startsWith(`/${lang}/`)));assert(philosophyValues.every(value=>data.some(row=>row.url.endsWith(`#${value.slug}`))));}});
+test('index covers every article, product, catalogue and project section in each language',()=>{for(const lang of ['vi','en'] as const){const data=buildSearchIndex(lang);const count=articles.length+products.length+journeyPageKeys.length+courses.length+2+shopThemes.length+philosophyValues.length+journalBooks.length+1;assert.equal(data.length,count);assert.equal(new Set(data.map(row=>row.url)).size,count);assert(courses.every(course => data.some(row => row.url === coursePath(lang, course))));assert(shopThemes.every(theme => data.some(row => row.url === themePath(lang, theme))));assert(data.every(row=>row.url.startsWith(`/${lang}/`)));assert(philosophyValues.every(value=>data.some(row=>row.url.endsWith(`#${value.slug}`))));}});
 test('product names and ingredients are searchable in both languages',()=>{assert(searchRecords(buildSearchIndex('vi'),'bot nem sachi').some(row=>row.url===productPath('vi','bot-nem-sachi')));assert(searchRecords(buildSearchIndex('en'),'black sesame').some(row=>row.url===productPath('en','sua-kokkoh')));});
 test('product aliases find rich results with images, prices and explicit stock status',()=>{
   for(const [lang,query,slug] of [['vi','lac','dau-phong-song'],['vi','ca cao','bot-cacao'],['vi','xi dau','tuong-tamari'],['en','groundnuts','dau-phong-song']] as const){
@@ -67,5 +68,17 @@ test('products keep their own image block and do not get a second thumbnail', ()
 test('the support page is searchable by its own wording', () => {
   for (const [lang, query] of [['vi', 'tam long'], ['vi', 'quy ung ho'], ['en', 'support fund'], ['en', 'kind hearts']] as const) {
     assert(searchRecords(buildSearchIndex(lang), query).some(row => row.url === journeyPath(lang, 'support')), `${lang}: ${query}`);
+  }
+});
+
+
+test('both languages index the book library and each themed book', () => {
+  for (const lang of ['vi', 'en'] as const) {
+    const entries = buildSearchIndex(lang);
+    assert.ok(entries.find(entry => entry.url === booksPath(lang)));
+    for (const book of journalBooks) {
+      const result = searchRecords(entries, book.title[lang]).find(entry => entry.url === bookPath(lang, book));
+      assert.equal(result?.title, book.title[lang]);
+    }
   }
 });

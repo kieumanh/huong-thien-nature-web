@@ -1,0 +1,58 @@
+---
+import type { Language } from '../data/site';
+import { articlePath } from '../data/articles';
+import { bookChapterPath, bookForArticle, bookPath, bookViewData, chaptersFor, isPublishedChapter } from '../data/journal-books';
+import { booksCopy } from '../data/journal-books-copy';
+import BookProgress from './BookProgress.astro';
+import BookChapterTimeline from './BookChapterTimeline.astro';
+import '../styles/journal-books.css';
+
+interface Props { lang: Language; slug: string }
+const { lang, slug } = Astro.props;
+const t = booksCopy[lang];
+const book = bookForArticle(slug);
+const chapters = book ? chaptersFor(book, lang) : [];
+const published = chapters.filter(isPublishedChapter);
+const index = published.findIndex(chapter => chapter.article.slug === slug);
+const previous = published[index - 1];
+const next = published[index + 1];
+const viewData = book ? bookViewData(book, lang, chapters) : {};
+---
+<div
+  class="journal-reader-layout"
+  {...viewData}
+  data-book-reader={book ? slug : undefined}
+  data-book-alternate={book ? bookChapterPath(lang === 'vi' ? 'en' : 'vi', book, slug) : undefined}
+>
+  {book && (
+    <aside class="book-reader" data-book-only hidden aria-label={t.contents}>
+      <details class="book-reader__details" data-book-details>
+        <summary>{t.contents} <span data-book-count aria-hidden="true">0/{published.length}</span></summary>
+        <div class="book-reader__contents">
+          <a class="quiet-link" href={bookPath(lang, book)}>{book.title[lang]}</a>
+          <BookProgress {lang} total={published.length} />
+          <BookChapterTimeline {lang} {chapters} current={slug} />
+        </div>
+      </details>
+    </aside>
+  )}
+  <div class="article-body">
+    {book && <p class="book-open-link" data-journal-only><a class="quiet-link js-only" href={bookChapterPath(lang, book, slug)}>{t.openInBook} <span aria-hidden="true">→</span></a></p>}
+    <slot />
+    {book && (
+      <section class="book-chapter-controls zen-card" data-book-only hidden aria-label={t.chapterNavigation}>
+        <div class="book-chapter-controls__top">
+          <button class="button button--tonal" type="button" data-book-mark aria-pressed="false">{t.mark}</button>
+          <a class="quiet-link" href={bookPath(lang, book)}>{t.backToBook}</a>
+        </div>
+        <p class="book-storage-note" role="status" data-book-status></p>
+        <nav class="book-chapter-pagination" aria-label={t.chapterNavigation}>
+          {previous && <a class="book-chapter-previous" href={previous.href}><small>← {t.previous}</small>{previous.title}</a>}
+          {next && <a class="book-chapter-next" href={next.href}><small>{t.next} →</small>{next.title}</a>}
+        </nav>
+        <a class="quiet-link" href={articlePath(lang, slug)}>{lang === 'vi' ? 'Xem dưới dạng Tản văn' : 'View as a journal article'}</a>
+      </section>
+    )}
+    <slot name="article-end" />
+  </div>
+</div>

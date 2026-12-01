@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { articles, articlePath, journalPath } from '../src/data/articles.ts';
+import { bookCover, bookPath, booksPath, chaptersFor, isPublishedChapter, journalBooks } from '../src/data/journal-books.ts';
 import { articleFigures, figuresFor, illustrations } from '../src/data/article-figures.ts';
 import { articleIllustrations } from '../src/data/editorial-illustrations.ts';
 import { healingArticles } from '../src/data/healing-articles.ts';
@@ -193,5 +194,50 @@ test('editorial data: pull quotes are the article’s own words, related and nei
     const thumb = new URL(`../public/media/thumbs/${image.split('/').at(-1)}`, import.meta.url);
     assert.ok(existsSync(thumb), `${image}: thumbnail exists`);
     assert.ok(readFileSync(thumb).length < 100_000, `${image}: thumbnail is under 100 KB`);
+  }
+});
+
+
+test('the books cover every published article exactly once in both languages', () => {
+  for (const lang of langs) {
+    const chapterSlugs = journalBooks.flatMap(book => {
+      const chapters = chaptersFor(book, lang);
+      assert.ok(chapters.every(chapter => chapter.title.length > 0));
+      assert.equal(new Set(chapters.map(chapter => chapter.number)).size, chapters.length);
+      assert.ok(chapters.some(isPublishedChapter), book.id + ' needs a published chapter');
+      for (const chapter of chapters.filter(isPublishedChapter)) {
+        assert.equal(chapter.href, articlePath(lang, chapter.article.slug) + '?book=' + book.id);
+      }
+      return chapters.filter(isPublishedChapter).map(chapter => chapter.article.slug);
+    });
+    assert.deepEqual(chapterSlugs.sort(), articles.map(article => article.slug).sort());
+    assert.equal(new Set(journalBooks.map(book => bookPath(lang, book))).size, journalBooks.length);
+  }
+  assert.equal(new Set(journalBooks.map(bookCover)).size, journalBooks.length);
+});
+
+test('the built library links to each book and renders its complete timeline', { skip: !existsSync(dist('/vi/index.html')) }, () => {
+  for (const lang of langs) {
+    const library = readFileSync(dist(booksPath(lang) + 'index.html'), 'utf8');
+    for (const book of journalBooks) {
+      assert.ok(library.includes('href="' + bookPath(lang, book) + '"'));
+      const page = readFileSync(dist(bookPath(lang, book) + 'index.html'), 'utf8');
+      const chapters = chaptersFor(book, lang);
+      assert.equal([...page.matchAll(/data-chapter-state=/g)].length, chapters.length);
+      assert.ok(page.includes('src="' + bookCover(book) + '"'));
+      for (const chapter of chapters.filter(isPublishedChapter)) {
+        assert.ok(page.includes('href="' + chapter.href + '"'));
+      }
+    }
+  }
+});
+
+
+test('each book has a compact local WebP cover', () => {
+  for (const book of journalBooks) {
+    const image = readFileSync(new URL('../public' + bookCover(book), import.meta.url));
+    assert.equal(image.subarray(0, 4).toString(), 'RIFF');
+    assert.equal(image.subarray(8, 12).toString(), 'WEBP');
+    assert.ok(image.length > 1000 && image.length < 100_000, book.id);
   }
 });

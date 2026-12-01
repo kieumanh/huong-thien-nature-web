@@ -299,6 +299,58 @@ with sync_playwright() as p:
         context.close()
     report.append('axe (WCAG 2.2 AA tags) on listing, empty state and article, both languages, 390 and 1280 px' if axe_path else 'axe skipped: AXE_PATH not set')
 
+    # ---------- Book library and reading position ----------
+    for width in [320, 820, 1440]:
+        context = browser.new_context(viewport={'width': width, 'height': 900}, reduced_motion='reduce')
+        page = context.new_page()
+        page.goto(base + listing('vi'), wait_until='domcontentloaded')
+        page.get_by_role('link', name='Thư viện sách', exact=True).click()
+        assert page.url.endswith('/vi/tan-van/thu-vien/')
+        assert page.locator('.book-card').count() == 5
+        if width in [320, 1440]:
+            problems += axe_violations(page, f'Book library @{width}')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.get_by_role('link', name='Trở về làm bạn với mình', exact=True).click()
+        book_url = page.url
+        assert page.locator('.book-timeline [data-book-chapter]').count() == 3
+        planned = page.locator('.book-timeline [data-chapter-state="planned"]')
+        assert planned.count() == 2 and planned.locator('a').count() == 0
+        if width in [320, 1440]:
+            problems += axe_violations(page, f'Book contents @{width}')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.locator('[data-book-resume]').click()
+        assert '?book=tro-ve-lam-ban-voi-minh' in page.url
+        page.locator('.book-reader').wait_for(state='visible')
+        assert page.locator('#comments').count() == 1 and page.locator('.article-pager').is_hidden()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.evaluate('document.querySelector("#section-3").scrollIntoView({behavior:"instant"})')
+        page.wait_for_function("""() => {
+            const saved = JSON.parse(localStorage.getItem('htn:book-progress:v1') || '{}');
+            return saved['tro-ve-lam-ban-voi-minh']?.last.vi?.section === 'section-3';
+        }""")
+        page.goto(book_url, wait_until='domcontentloaded')
+        resume = page.locator('[data-book-resume]')
+        page.get_by_role('link', name='Đọc tiếp', exact=True).wait_for()
+        assert resume.get_attribute('href').endswith('#section-3')
+        resume.click()
+        assert page.url.endswith('#section-3')
+        page.get_by_role('button', name='Đánh dấu đã đọc', exact=True).click()
+        page.get_by_text('Đã đánh dấu chương này là đã đọc.', exact=True).wait_for()
+        assert page.locator('.book-reader summary [data-book-count]').inner_text() == '1/3'
+        assert page.locator('.book-chapter-next').get_attribute('href').endswith('o-lai-voi-cam-xuc-manh/?book=tro-ve-lam-ban-voi-minh')
+        page.goto(book_url, wait_until='domcontentloaded')
+        page.wait_for_function('document.querySelector("[data-book-progress]").value === 1')
+        assert page.locator('.book-timeline [data-chapter-state="read"]').count() == 1
+        page.goto(base + ARTICLE['vi'], wait_until='domcontentloaded')
+        assert page.locator('.book-reader').is_hidden() and page.locator('.article-pager').is_visible()
+        if width == 820:
+            page.goto(base + '/en/journal/library/', wait_until='domcontentloaded')
+            page.get_by_role('link', name='Coming Home to Yourself', exact=True).click()
+            page.get_by_role('link', name='Continue reading', exact=True).wait_for()
+            assert page.locator('[data-book-count]').inner_text() == '1/3'
+        context.close()
+    report.append('Library at 320/820/1440 px: five books, planned chapters, last section, shared comments, reading progress and separate journal view')
+
     # ---------- No JavaScript ----------
     context = browser.new_context(java_script_enabled=False, viewport={'width': 390, 'height': 900})
     page = context.new_page()

@@ -3,6 +3,8 @@ import { frequencyLanding, frequencyScientists, frequencyTypes, selfCheckDomains
 import { tarotLanding, tarotResearchCopy, tarotSources } from './tarot-guidance.ts';
 import { contactPath, contactEmail, hotline } from './contact-channels.ts';
 import { articles, articlePath } from './articles.ts';
+import { bookPath, booksPath, journalBooks } from './journal-books.ts';
+import { booksCopy } from './journal-books-copy.ts';
 import { ecosystemVision } from './ecosystem-vision.ts';
 import { ecosystemWhy } from './ecosystem-why.ts';
 import { journeyPageKeys, journeyPages, journeyPath, partnerProfiles } from './journey-pages.ts';
@@ -75,5 +77,14 @@ export function buildSearchIndex(lang: Language): SearchEntry[] {
     image: pageImages.philosophy,
     text: plain([value.philosophy[lang], value.practicalApplications[lang], value.commitment[lang], value.reflectionQuestion[lang]]),
   }));
-  return [...sections, ...valueEntries,...articles.map(article => { const cover = thumbOf(article.image); return {title:article.translations[lang].title,description:article.translations[lang].description,url:articlePath(lang,article.slug),category:article.translations[lang].category,text:plain([article.translations[lang],article.keywords?.[lang]]),...(cover.isThumb?{image:{src:cover.src,width:cover.width,height:cover.height}}:{})}; }), catalogue, ...themeEntries, ...productEntries];
+  const library = booksCopy[lang];
+  const bookNames = journalBooks.map(book => book.title[lang]).join(' ');
+  const bookEntries = [
+    { title: library.library, description: library.description, url: booksPath(lang), category: t.journalHome, text: bookNames },
+    ...journalBooks.map(book => ({
+      title: book.title[lang], description: book.description[lang], url: bookPath(lang, book),
+      category: library.library, text: book.description[lang],
+    })),
+  ];
+  return [...sections, ...valueEntries, ...bookEntries, ...articles.map(article => { const cover = thumbOf(article.image); return {title:article.translations[lang].title,description:article.translations[lang].description,url:articlePath(lang,article.slug),category:article.translations[lang].category,text:plain([article.translations[lang],article.keywords?.[lang]]),...(cover.isThumb?{image:{src:cover.src,width:cover.width,height:cover.height}}:{})}; }), catalogue, ...themeEntries, ...productEntries];
 }

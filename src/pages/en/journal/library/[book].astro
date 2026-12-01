@@ -1,0 +1,10 @@
+---
+import JournalBookPage from '../../../../components/JournalBookPage.astro';
+import { bookSlug, journalBooks, type JournalBook } from '../../../../data/journal-books';
+
+export function getStaticPaths() {
+  return journalBooks.map(book => ({ params: { book: bookSlug('en', book) }, props: { book } }));
+}
+const { book } = Astro.props as { book: JournalBook };
+---
+<JournalBookPage lang="en" {book} />
