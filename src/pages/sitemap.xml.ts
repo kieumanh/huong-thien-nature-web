@@ -4,6 +4,7 @@ import { coursePath, courses } from '../data/courses';
 import { releasesPath } from '../data/releases';
 import { contactPath } from '../data/contact-channels';
 import { articles, articlePath, journalPath } from '../data/articles';
+import { bookPath, booksPath, journalBooks } from '../data/journal-books';
 import { products, productPath, shopPath } from '../data/products';
 import { shopThemes, themePath } from '../data/shop-themes';
 
@@ -16,6 +17,8 @@ export const GET: APIRoute = () => {
     ...courses.map(course => ({ vi: coursePath('vi', course), en: coursePath('en', course) })),
     { vi: releasesPath('vi'), en: releasesPath('en') },
     { vi: journalPath('vi'), en: journalPath('en') },
+    { vi: booksPath('vi'), en: booksPath('en') },
+    ...journalBooks.map(book => ({ vi: bookPath('vi', book), en: bookPath('en', book) })),
     { vi: shopPath('vi'), en: shopPath('en') },
     ...shopThemes.map(theme => ({ vi: themePath('vi', theme), en: themePath('en', theme) })),
     ...products.map(product => ({ vi: productPath('vi', product.slug), en: productPath('en', product.slug) })),

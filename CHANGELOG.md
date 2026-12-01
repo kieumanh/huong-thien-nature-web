@@ -1,3 +1,9 @@
+## 2.32.0 — Thư viện sách Tản văn
+
+- Mục Tản văn có hai lối xem song song. Thư viện song ngữ xếp 22 bài hiện có vào năm sách với bìa minh họa riêng và ghi rõ mười chương sắp viết.
+- Mục lục theo dòng thời gian, nút đánh dấu đã đọc, điều hướng chương liền kề và điểm đọc tiếp được lưu trên trình duyệt. Tản văn và sách dùng chung nội dung bài viết cùng bình luận.
+- Thêm thư viện và trang sách vào sitemap và tìm kiếm.
+
 ## 2.31.0 — Bình luận trong Tản văn
 
 - Mỗi bài Tản văn có phần bình luận theo phong cách Living Zen. Khách gửi với tên hiển thị và nội dung. Bình luận công khai sau khi được duyệt.

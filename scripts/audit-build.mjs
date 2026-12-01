@@ -3,6 +3,7 @@ import { readdir, readFile, access } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articles as articleEntries, articlePath, journalPath } from '../src/data/articles.ts';
+import { bookPath, booksPath, journalBooks } from '../src/data/journal-books.ts';
 import { moderationPage } from '../src/data/article-comments.ts';
 import { products, productPath, shopPath } from '../src/data/products.ts';
 import { journeyPageKeys, journeyPath } from '../src/data/journey-pages.ts';
@@ -23,12 +24,13 @@ async function collect(directory) {
   }
 }
 await collect(dist);
-assert.equal(files.length, (articleEntries.length + journeyPageKeys.length + courses.length) * 2 + 15 + (products.length + 1 + shopThemes.length) * 2, 'Build must contain every public page and the comment moderation page');
+const libraryPageCount = journalBooks.length + 1;
+assert.equal(files.length, (articleEntries.length + journeyPageKeys.length + courses.length + libraryPageCount) * 2 + 15 + (products.length + 1 + shopThemes.length) * 2, 'Build must contain every public page and the comment moderation page');
 const sitemap = await readFile(join(dist, 'sitemap.xml'), 'utf8');
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 assert(!locations.includes(base + moderationPage), 'Comment moderation must stay out of the sitemap');
 assert((await readFile(join(dist, moderationPage, 'index.html'), 'utf8')).includes('name="robots" content="noindex, follow"'), 'The comment moderation page must opt out of indexing');
-assert.equal(new Set(locations).size, (articleEntries.length + products.length + shopThemes.length + journeyPageKeys.length + courses.length + 5) * 2, 'Sitemap must list all localized pages and products');
+assert.equal(new Set(locations).size, (articleEntries.length + products.length + shopThemes.length + journeyPageKeys.length + courses.length + libraryPageCount + 5) * 2, 'Sitemap must list all localized pages and products');
 for (const course of courses) {
   for (const lang of ['vi', 'en']) {
     const path = coursePath(lang, course);
@@ -63,7 +65,8 @@ for (const file of files) {
     const section = journeyPageKeys.find(page => journeyPath(lang, page) === route);
     const course = courses.find(item => coursePath(lang, item) === route);
     const theme = shopThemes.find(item => themePath(lang, item) === route);
-    const alternate = course ? coursePath(other, course) : theme ? themePath(other, theme) : section ? journeyPath(other, section) : route === contactPath(lang) ? contactPath(other) : route === releasesPath(lang) ? releasesPath(other) : product ? productPath(other, product.slug) : route === shopPath(lang) ? shopPath(other) : article ? articlePath(other, article.slug) : route === journalPath(lang) ? journalPath(other) : route === '/vi/timkiem/' ? '/en/search/' : route === '/en/search/' ? '/vi/timkiem/' : `/${other}/`;
+    const book = journalBooks.find(item => bookPath(lang, item) === route);
+    const alternate = book ? bookPath(other, book) : route === booksPath(lang) ? booksPath(other) : course ? coursePath(other, course) : theme ? themePath(other, theme) : section ? journeyPath(other, section) : route === contactPath(lang) ? contactPath(other) : route === releasesPath(lang) ? releasesPath(other) : product ? productPath(other, product.slug) : route === shopPath(lang) ? shopPath(other) : article ? articlePath(other, article.slug) : route === journalPath(lang) ? journalPath(other) : route === '/vi/timkiem/' ? '/en/search/' : route === '/en/search/' ? '/vi/timkiem/' : `/${other}/`;
     assert(html.includes(`hreflang="${lang === 'vi' ? 'en' : 'vi'}" href="${base}${alternate}"`), `Incorrect translation link on ${route}`);
     for (const page of journeyPageKeys) assert(html.includes(`href="${journeyPath(lang, page)}"`), `Section navigation missing on ${route}`);
     assert(html.includes(`href="${shopPath(lang)}"`), `Shop navigation missing on ${route}`);
@@ -96,7 +99,7 @@ for (const file of files) {
       assert(html.includes('product-information') && html.includes('shop-demo-note'), `Missing product details or demo notice on ${route}`);
       assert(!html.includes('"@type":"Offer"'), `Demo prices must not be advertised as live offers on ${route}`);
     }
-    if (/\/(journal|tan-van)\/[^/]+\/$/.test(route)) {
+    if (article) {
       articles++;
       assert([...html.matchAll(/<h2\b/g)].length >= 4, `Article content missing on ${route}`);
       assert(html.includes('id="comments"') && html.includes(`data-article="${article.slug}"`), `Comment form missing on ${route}`);

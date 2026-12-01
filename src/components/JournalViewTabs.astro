@@ -1,0 +1,18 @@
+---
+import type { Language } from '../data/site';
+import { journalPath } from '../data/articles';
+import { booksPath } from '../data/journal-books';
+import { booksCopy } from '../data/journal-books-copy';
+import '../styles/journal-books.css';
+
+interface Props {
+  lang: Language;
+  view: 'journal' | 'library';
+}
+const { lang, view } = Astro.props;
+const t = booksCopy[lang];
+---
+<nav class="journal-view-tabs" aria-label={t.views}>
+  <a href={journalPath(lang)} aria-current={view === 'journal' ? 'page' : undefined}>{t.journal}</a>
+  <a href={booksPath(lang)} aria-current={view === 'library' ? 'page' : undefined}>{t.library}</a>
+</nav>

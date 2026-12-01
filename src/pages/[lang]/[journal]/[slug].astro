@@ -5,6 +5,7 @@ import { articleIllustrations } from '../../../data/editorial-illustrations';
 import { figuresFor } from '../../../data/article-figures';
 import AuthorProfile from '../../../components/AuthorProfile.astro';
 import ArticleComments from '../../../components/ArticleComments.astro';
+import JournalBookReader from '../../../components/JournalBookReader.astro';
 import ArticleCard from '../../../components/ArticleCard.astro';
 import { journeyPath } from '../../../data/journey-pages';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
@@ -108,7 +109,7 @@ const schema = {
         <p class="article-status" role="status" aria-live="polite" data-article-status></p>
       </header>
       <figure class:list={["shell article-cover", { "article-cover--portrait": articlePhotos[article.image].height > articlePhotos[article.image].width }]}><img src={article.image} alt={content.imageAlt} width={articlePhotos[article.image].width} height={articlePhotos[article.image].height} fetchpriority="high" /><figcaption>{articlePhotos[article.image].source ? <a href={articlePhotos[article.image].source}>{lang === 'vi' ? 'Ảnh trên Pixabay' : 'Photo on Pixabay'}</a> : 'Hương Thiền Nature'}</figcaption></figure>
-      <div class="article-body">
+      <JournalBookReader {lang} slug={article.slug}>
         <p class="article-introduction">{content.introduction}</p>
         {content.sections.length >= 3 && <section class="article-toc reading-section">
           <h2 class="reading-heading">{vi ? 'Mục lục bài viết' : 'In this article'}</h2>
@@ -161,15 +162,17 @@ const schema = {
             : <span class="article-sources__plain"><span>{source.title}</span></span>}</li>)}</ul>
         </section>}
         <AuthorProfile {lang} />
-        <ArticleComments {lang} slug={article.slug} />
-        <nav class="article-pager" aria-label={copy.pager}>
-          <a class="article-pager__link article-pager__link--previous" href={articlePath(lang, previous.slug)} rel="prev"><small><span aria-hidden="true">←</span> {copy.previous}</small><span>{previous.translations[lang].title}</span></a>
-          <a class="article-pager__link article-pager__link--next" href={articlePath(lang, next.slug)} rel="next"><small>{copy.next} <span aria-hidden="true">→</span></small><span>{next.translations[lang].title}</span></a>
-        </nav>
-        <a class="quiet-link" href={journalPath(lang)}><span aria-hidden="true">←</span> {lang === 'vi' ? 'Trở về tản văn' : 'Back to the journal'}</a>
-      </div>
+        <Fragment slot="article-end">
+          <ArticleComments {lang} slug={article.slug} />
+          <nav class="article-pager" data-journal-only aria-label={copy.pager}>
+            <a class="article-pager__link article-pager__link--previous" href={articlePath(lang, previous.slug)} rel="prev"><small><span aria-hidden="true">←</span> {copy.previous}</small><span>{previous.translations[lang].title}</span></a>
+            <a class="article-pager__link article-pager__link--next" href={articlePath(lang, next.slug)} rel="next"><small>{copy.next} <span aria-hidden="true">→</span></small><span>{next.translations[lang].title}</span></a>
+          </nav>
+          <a class="quiet-link" data-journal-only href={journalPath(lang)}><span aria-hidden="true">←</span> {lang === 'vi' ? 'Trở về tản văn' : 'Back to the journal'}</a>
+        </Fragment>
+      </JournalBookReader>
     </article>
-    <section class="related-articles shell" aria-labelledby="related-title">
+    <section class="related-articles shell" data-journal-only aria-labelledby="related-title">
       <div class="related-articles__head">
         <div><span class="eyebrow">{t.journalHome}</span><h2 id="related-title">{t.related}</h2></div>
         <a class="quiet-link" href={journalPath(lang)}>{vi ? 'Xem tất cả bài viết' : 'See all articles'} <Arrow /></a>

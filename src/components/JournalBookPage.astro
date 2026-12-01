@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import Arrow from './Arrow.astro';
+import BookProgress from './BookProgress.astro';
+import BookChapterTimeline from './BookChapterTimeline.astro';
+import { bookCover, bookPath, booksPath, bookViewData, chaptersFor, isPublishedChapter, type JournalBook } from '../data/journal-books';
+import { booksCopy } from '../data/journal-books-copy';
+import type { Language } from '../data/site';
+import '../styles/journal-books.css';
+
+interface Props { lang: Language; book: JournalBook }
+const { lang, book } = Astro.props;
+const t = booksCopy[lang];
+const title = book.title[lang];
+const description = book.description[lang];
+const alternatePath = bookPath(lang === 'vi' ? 'en' : 'vi', book);
+const chapters = chaptersFor(book, lang);
+const published = chapters.filter(isPublishedChapter);
+const cover = bookCover(book);
+---
+<BaseLayout {lang} title={title + ' | Hương Thiền Nature'} {description} {alternatePath} image={cover} imageDetails={{ type: 'image/webp', width: 640, height: 800, alt: book.coverAlt[lang] }}>
+  <Header {lang} {alternatePath} />
+  <main id="main-content" tabindex="-1" class="journal-book-page" {...bookViewData(book, lang, chapters)}>
+    <div class="shell">
+      <Breadcrumb {lang} current={title} parent={{ label: t.library, href: booksPath(lang) }} />
+      <header class="book-detail-header">
+        <figure class="book-cover">
+          <img src={cover} alt={book.coverAlt[lang]} width="640" height="800" decoding="async" fetchpriority="high" />
+        </figure>
+        <div>
+          <h1>{title}</h1>
+          <p class="lead">{description}</p>
+          <p class="book-counts">{published.length} {t.published} <span aria-hidden="true">·</span> {chapters.length - published.length} {t.planned}</p>
+          <BookProgress {lang} total={published.length} />
+          <a class="button" href={published[0].href} data-book-resume><span data-book-resume-label>{t.start}</span> <Arrow /></a>
+          <p class="book-storage-note js-only">{t.position}</p>
+          <noscript><p class="book-storage-note">{t.scriptRequired}</p></noscript>
+        </div>
+      </header>
+      <section class="book-contents" id="book-contents" aria-labelledby="book-contents-title">
+        <h2 id="book-contents-title">{t.contents}</h2>
+        <BookChapterTimeline {lang} {chapters} />
+      </section>
+    </div>
+  </main>
+  <Footer {lang} />
+</BaseLayout>

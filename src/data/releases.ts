@@ -16,6 +16,12 @@ type Release = {
 
 export const releases: Release[] = [
   {
+    version: '2.32.0',
+    date: '2026-12-02',
+    vi: ['Thư viện sách Tản văn', 'Đọc 22 bài theo năm sách chuyên đề có bìa minh họa riêng. Mục lục hiển thị chương đã đọc và chương sắp viết. Tiến trình và đoạn đọc dở được lưu trên trình duyệt.'],
+    en: ['The Journal book library', 'Read 22 pieces across five themed books with illustrated covers. The contents show read and planned chapters. Your progress and reading position are saved in your browser.'],
+  },
+  {
     version: '2.31.0',
     date: '2026-12-01',
     vi: ['Bình luận trong Tản văn', 'Bạn có thể để lại vài dòng dưới từng bài. Bình luận xuất hiện sau khi được duyệt và phản hồi của Hương Thiền Nature hiển thị ngay bên dưới.'],

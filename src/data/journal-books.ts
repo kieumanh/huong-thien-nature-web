@@ -134,3 +134,15 @@ export function chaptersFor(book: JournalBook, lang: Language): JournalChapter[]
     return { kind: 'published', number, title: article.translations[lang].title, article, href: bookChapterPath(lang, book, chapter) };
   });
 }
+
+export function isPublishedChapter(chapter: JournalChapter): chapter is Extract<JournalChapter, { kind: 'published' }> {
+  return chapter.kind === 'published';
+}
+
+export function bookViewData(book: JournalBook, lang: Language, chapters: JournalChapter[]) {
+  return {
+    'data-book-view': book.id,
+    'data-book-language': lang,
+    'data-book-order': JSON.stringify(chapters.filter(isPublishedChapter).map(chapter => [chapter.article.slug, chapter.href])),
+  };
+}
