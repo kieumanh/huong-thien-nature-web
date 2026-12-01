@@ -2,7 +2,7 @@ import existing from "./family-main-v7.mjs";
 import { STUDIO_HTML } from "./studio-shell-v4.mjs";
 const j=(o,status=200)=>Response.json(o,{status,headers:{"Cache-Control":"no-store","Content-Type":"application/json; charset=utf-8","X-Content-Type-Options":"nosniff"}});
 const hex=bytes=>[...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,"0")).join("");
-async function account(req,env){
+export async function account(req,env){
  const match=(req.headers.get("Cookie")||"").match(/(?:^|;\s*)ht_blog_session=([0-9a-f]{64})/);
  if(!match)return null;
  const h=hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(match[1])));
@@ -61,12 +61,14 @@ export default {async fetch(request,env,ctx){
    const found=await env.DB.prepare("SELECT id,status,workflow_stage,deleted_at,body FROM posts WHERE id=?").bind(body.id).first();
    if(!found||found.deleted_at)return j({error:"Bài viết không tồn tại."},404);
    if(body.stage==="published"&&!String(found.body||"").trim())return j({error:"Không thể xuất bản bài viết trống."},400);
-   if(body.stage==="published"){
-    await env.DB.prepare("UPDATE posts SET workflow_stage='published',status='published',published_at=COALESCE(published_at,CURRENT_TIMESTAMP),updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(body.id).run();
-   }else{
-    await env.DB.prepare("UPDATE posts SET workflow_stage=?,status='draft',published_at=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(body.stage,body.id).run();
-   }
-   await env.DB.prepare("INSERT INTO audit_log(user_id,action,target_id) VALUES(?,'stage_change',?)").bind(user.id,body.id).run();
+   const update = body.stage === "published"
+    ? env.DB.prepare("UPDATE posts SET workflow_stage='published',status='published',published_at=COALESCE(published_at,CURRENT_TIMESTAMP),updated_at=CURRENT_TIMESTAMP WHERE id=? AND deleted_at IS NULL AND length(trim(body))>0").bind(body.id)
+    : env.DB.prepare("UPDATE posts SET workflow_stage=?,status='draft',published_at=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=? AND deleted_at IS NULL").bind(body.stage,body.id);
+   const [result] = await env.DB.batch([
+    update,
+    env.DB.prepare("INSERT INTO audit_log(user_id,action,target_id) SELECT ?,'stage_change',? WHERE changes()>0").bind(user.id,body.id)
+   ]);
+   if (!result.meta.changes) return j({error:"Bài viết đã thay đổi. Hãy tải lại và thử lại."},409);
    return j({ok:true,id:body.id,stage:body.stage});
   }
   if(method==="GET"&&path==="/api/posts"){
@@ -74,19 +76,6 @@ export default {async fetch(request,env,ctx){
    const obj=await core.json(),stages=await getPostStages(env);
    obj.posts=obj.posts.map(p=>({...p,workflow_stage:p.status==='published'?'published':stages[p.id]||'writing'}));
    return j(obj);
-  }
-  if(method==="POST"&&path==="/api/posts"){
-   const incoming=await request.clone().json().catch(()=>null);
-   if(incoming?.status==="published"&&!String(incoming?.body||"").trim())return j({error:"Thêm nội dung trước khi xuất bản."},400);
-   const core=await existing.fetch(request,env,ctx);
-   if(core.ok){
-    const clone=core.clone();const data=await clone.json();
-    if(data.post?.id){
-     if(data.post.status==="published")await env.DB.prepare("UPDATE posts SET workflow_stage='published' WHERE id=?").bind(data.post.id).run();
-     else await env.DB.prepare("UPDATE posts SET workflow_stage='writing' WHERE id=? AND workflow_stage='published'").bind(data.post.id).run();
-    }
-   }
-   return core;
   }
   if(method==="GET"&&path.startsWith("/read/")){
    const response=await existing.fetch(request,env,ctx);

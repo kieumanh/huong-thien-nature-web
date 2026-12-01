@@ -14,7 +14,7 @@ async function account(req,env) {
  const hash=toHex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(match[1])));
  return env.DB.prepare("SELECT u.id,u.role FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token_hash=? AND s.expires_at>datetime('now')").bind(hash).first();
 }
-async function readership(env) {
+export async function readership(env) {
  const [a,b,top]=await Promise.all([
  env.DB.prepare("SELECT day,SUM(views) views FROM post_daily_views WHERE day>=date('now','-89 days') GROUP BY day").all(),
  env.DB.prepare("SELECT day,SUM(views) views FROM post_daily_view_sources WHERE source='nature' AND day>=date('now','-89 days') GROUP BY day").all(),
