@@ -34,7 +34,7 @@ const alternatePath = booksPath(lang === 'vi' ? 'en' : 'vi');
         return (
           <li class="book-card zen-card" {...bookViewData(book, lang, chapters)}>
             <figure class="book-cover">
-              <img src={bookCover(book)} alt={book.coverAlt[lang]} width="640" height="800" loading="lazy" decoding="async" />
+              <img src={bookCover(book)} alt={book.coverAlt[lang]} width="408" height="510" loading="lazy" decoding="async" />
             </figure>
             <div class="book-card__body">
               <h2><a href={bookPath(lang, book)}>{book.title[lang]}</a></h2>
