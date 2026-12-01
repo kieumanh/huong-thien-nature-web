@@ -1,4 +1,4 @@
-import { renderArticleMarkdown } from "./studio-format-v2.mjs";
+import { readerHtml } from "./studio-reader.mjs";
 import {HTML} from "./ui-fixed.mjs";
 const HEAD={"X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Strict-Transport-Security":"max-age=31536000"};
 const reply=(o,s=200,h={})=>new Response(JSON.stringify(o),{status:s,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...HEAD,...h}});
@@ -13,9 +13,7 @@ const cookie=(v,age)=>"ht_blog_session="+v+"; Path=/; HttpOnly; Secure; SameSite
 async function read(r){if(Number(r.headers.get("content-length")||0)>300000)return null;try{const t=await r.text();return t.length>300000?null:JSON.parse(t)}catch{return null}}
 async function me(r,e){const m=(r.headers.get("Cookie")||"").match(/(?:^|;\s*)ht_blog_session=([a-f0-9]{64})/);if(!m)return null;return e.DB.prepare("SELECT u.id,u.email,u.display_name,u.role,s.token_hash FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now')").bind(await hash(m[1])).first()}
 async function sign(u,e){const t=rand();await e.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,datetime('now','+30 days'))").bind(await hash(t),u.id).run();return cookie(t,2592000)}
-function html(h){return new Response(h,{headers:{"Content-Type":"text/html;charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; connect-src 'self'; img-src 'self' data: https:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",...HEAD}})}
-const escape=s=>String(s||"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
-function format(body){return renderArticleMarkdown(body)}
+function html(h, status=200){return new Response(h,{status,headers:{"Content-Type":"text/html;charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; connect-src 'self'; img-src 'self' data: https:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",...HEAD}})}
 const cols="id,locale,slug,title,excerpt,body,category,cover_id,status,seo_title,seo_description,created_by,created_at,updated_at,published_at,deleted_at";
 const allowCors=o=>["https://huongthiennature.com","https://www.huongthiennature.com"].includes(o)?{"Access-Control-Allow-Origin":o,"Vary":"Origin"}:{};
 function validPost(p){if(!p||typeof p!=="object"||!["vi","en"].includes(p.locale)||!["draft","published"].includes(p.status)||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug||""))return false;for(const [k,n] of Object.entries({title:200,slug:160,excerpt:800,body:180000,category:70,seo_title:180,seo_description:320})){if(typeof p[k]!=="string"||p[k].length>n)return false}return !!p.title.trim()&&(!p.cover_id||/^[0-9a-f-]{36}$/.test(p.cover_id))}
@@ -64,9 +62,7 @@ if(m==="GET"&&p==="/api/public/posts"){
 if(m==="GET"&&p.startsWith("/read/")){
  const matches=p.match(/^\/read\/(vi|en)\/([a-z0-9-]+)$/);if(!matches)return error("Not found",404);
  const a=await e.DB.prepare("SELECT * FROM posts WHERE locale=? AND slug=? AND status='published' AND deleted_at IS NULL").bind(matches[1],matches[2]).first();
- if(!a)return html('<h1>Không tìm thấy bài viết.</h1>');
- const cover=a.cover_id?'<img width="100%" style="border-radius:14px" src="/media/'+a.cover_id+'" alt="">':"";
- return html('<!doctype html><html lang="'+a.locale+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(a.seo_title||a.title)+'</title><meta name="description" content="'+escape(a.seo_description||a.excerpt)+'"><style>body{background:#f8f7f1;color:#294632;font:18px/1.9 Georgia,serif;margin:0}main{margin:70px auto;max-width:780px;padding:20px}h1{font-size:clamp(35px,5vw,62px);line-height:1.2}h2{margin-top:40px}a{color:#346f4e}p{overflow-wrap:anywhere}</style></head><body><main><a href="/">← Zen Studio</a><p>'+escape(a.category)+'</p><h1>'+escape(a.title)+'</h1><p>'+escape(a.excerpt)+'</p>'+cover+'<article>'+format(a.body)+'</article></main></body></html>');
+ return html(readerHtml(a,matches[1]),a?200:404);
 }
 const user=await me(r,e);
 if(m==="GET"&&p.startsWith("/media/")){
@@ -83,16 +79,23 @@ if(!user)return error("Vui lòng đăng nhập.",401);
 if(m==="GET"&&p==="/api/posts"){const x=await e.DB.prepare("SELECT "+cols+" FROM posts ORDER BY updated_at DESC LIMIT 500").all();return reply({posts:x.results})}
 if(m==="POST"&&p==="/api/posts"){
  const b=await read(r);if(!validPost(b))return error("Kiểm tra lại tiêu đề, đường dẫn và nội dung.");
+ if(b.status==="published"&&!b.body.trim())return error("Thêm nội dung trước khi xuất bản.");
  if(b.cover_id&&!await e.DB.prepare("SELECT id FROM media WHERE id=?").bind(b.cover_id).first())return error("Ảnh bìa không tồn tại.");
  if(b.id&&!/^[0-9a-f-]{36}$/.test(b.id))return error("ID không hợp lệ.");
  const id=b.id||crypto.randomUUID(),old=b.id?await e.DB.prepare("SELECT * FROM posts WHERE id=?").bind(id).first():null;
  if(b.id&&!old)return error("Bài viết không tồn tại.",404);
  const published=b.status==="published"?(old?.published_at||new Date().toISOString()):null;
  try{
- if(old)await e.DB.prepare("UPDATE posts SET locale=?,slug=?,title=?,excerpt=?,body=?,category=?,cover_id=?,status=?,seo_title=?,seo_description=?,published_at=?,deleted_at=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(b.locale,b.slug,b.title.trim(),b.excerpt,b.body,b.category,b.cover_id||null,b.status,b.seo_title,b.seo_description,published,id).run();
- else await e.DB.prepare("INSERT INTO posts(id,locale,slug,title,excerpt,body,category,cover_id,status,seo_title,seo_description,created_by,published_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,b.locale,b.slug,b.title.trim(),b.excerpt,b.body,b.category,b.cover_id||null,b.status,b.seo_title,b.seo_description,user.id,published).run();
+ const upsert = old
+  ? e.DB.prepare("UPDATE posts SET locale=?,slug=?,title=?,excerpt=?,body=?,category=?,cover_id=?,status=?,seo_title=?,seo_description=?,published_at=?,deleted_at=NULL,updated_at=CURRENT_TIMESTAMP,workflow_stage=CASE WHEN ?='published' THEN 'published' WHEN workflow_stage='published' THEN 'writing' ELSE workflow_stage END WHERE id=?").bind(b.locale,b.slug,b.title.trim(),b.excerpt,b.body,b.category,b.cover_id||null,b.status,b.seo_title,b.seo_description,published,b.status,id)
+  : e.DB.prepare("INSERT INTO posts(id,locale,slug,title,excerpt,body,category,cover_id,status,seo_title,seo_description,created_by,published_at,workflow_stage) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,b.locale,b.slug,b.title.trim(),b.excerpt,b.body,b.category,b.cover_id||null,b.status,b.seo_title,b.seo_description,user.id,published,b.status==="published"?"published":"writing");
+ const [, , saved] = await e.DB.batch([
+  upsert,
+  e.DB.prepare("INSERT INTO audit_log(user_id,action,target_id) VALUES(?,?,?)").bind(user.id,b.status==="published"?"publish":"save",id),
+  e.DB.prepare("SELECT "+cols+",workflow_stage FROM posts WHERE id=?").bind(id)
+ ]);
+ return reply({post:saved.results[0]});
  }catch(ex){if(String(ex).includes("UNIQUE"))return error("Đường dẫn slug đã tồn tại.",409);throw ex}
- await audit(e,user,b.status==="published"?"publish":"save",id);return reply({post:await e.DB.prepare("SELECT "+cols+" FROM posts WHERE id=?").bind(id).first()});
 }
 const trash=p.match(/^\/api\/posts\/([0-9a-f-]{36})\/(trash|restore)$/);
 if(m==="POST"&&trash){await e.DB.prepare(trash[2]==="restore"?"UPDATE posts SET deleted_at=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=?":"UPDATE posts SET deleted_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(trash[1]).run();await audit(e,user,trash[2],trash[1]);return reply({ok:true})}
