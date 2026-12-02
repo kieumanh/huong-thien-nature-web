@@ -16,6 +16,12 @@ type Release = {
 
 export const releases: Release[] = [
   {
+    version: '2.32.1',
+    date: '2026-12-02',
+    vi: ['Đọc tiếp ngay từ Thư viện sách', 'Năm sách có bìa tranh riêng. Bạn có thể đọc tiếp từ kệ sách và mở mục lục ngay tại chương đang đọc.'],
+    en: ['Continue reading from the library', 'Each of the five books has its own cover illustration. Resume from the shelf and open the contents at your current chapter.'],
+  },
+  {
     version: '2.32.0',
     date: '2026-12-02',
     vi: ['Thư viện sách Tản văn', 'Đọc 22 bài theo năm sách chuyên đề có bìa minh họa riêng. Mục lục hiển thị chương đã đọc và chương sắp viết. Tiến trình và đoạn đọc dở được lưu trên trình duyệt.'],

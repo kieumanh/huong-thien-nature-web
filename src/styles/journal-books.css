@@ -27,10 +27,23 @@
 
 .journal-library, .journal-book-page { padding-block: 1rem var(--space-section); }
 .book-library-header { position: relative; padding-block: .5rem clamp(1rem, 3vw, 2.65rem); }
-.book-library-header .contemplative-scene { color: var(--secondary); opacity: .16; }
+.book-library-header .contemplative-scene {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: min(36%, 15rem);
+  opacity: .16;
+}
 .book-library-header > :not(.contemplative-scene) { position: relative; }
 .book-library-header h1 { margin: .4rem 0 .35rem; }
 .book-library-header .lead { max-width: 42rem; margin-top: .4rem; }
+@media (max-height: 30rem) {
+  .journal-library { padding-block-start: .5rem; }
+  .book-library-header { padding-block: .2rem .55rem; }
+  .book-library-header .journal-view-tabs { margin-block: .5rem .28rem; }
+  .book-library-header h1 { font-size: clamp(1.65rem, 5vw, 2.3rem); }
+  .book-library-header .lead { margin-top: .25rem; font-size: var(--type-body); }
+}
 
 .book-shelf {
   display: grid;
@@ -61,6 +74,7 @@
 .book-counts { color: var(--secondary); font-size: var(--type-caption); line-height: 1.55; font-weight: 650; }
 .book-card__body .book-counts { margin-top: auto; color: var(--secondary); }
 .book-card__body .book-progress { padding-top: .32rem; }
+.book-card__resume { position: relative; z-index: 1; align-self: flex-start; }
 @media (min-width: 50rem) { .book-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 72rem) { .book-shelf { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (max-width: 37.49rem) {
@@ -136,7 +150,7 @@
 }
 .book-timeline__entry { display: grid; align-content: center; border: 1px solid var(--border); border-radius: var(--radius-input); background: var(--surface-raised); padding: .6rem .72rem; }
 .book-timeline__entry a, .book-timeline__planned { color: var(--foreground); font: 630 clamp(1rem, 2.3vw, 1.2rem)/1.4 var(--serif); overflow-wrap: anywhere; }
-.book-timeline__entry a { text-decoration: none; }
+.book-timeline__entry a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
 .book-timeline__entry a:is(:hover, :focus-visible) { color: var(--primary); text-decoration: underline; text-underline-offset: .14em; }
 .book-timeline__number, .book-timeline__meta { color: var(--muted); font-size: var(--type-caption); line-height: 1.45; }
 .book-timeline__meta { display: flex; flex-wrap: wrap; gap: .2rem .6rem; margin-top: .23rem; }
@@ -156,27 +170,27 @@
   margin: .85rem auto 0;
 }
 .book-reader__details {
-  max-height: min(62dvh, 27rem);
-  overflow: auto;
-  overscroll-behavior: contain;
+  --book-reader-height: min(62dvh, 27rem);
   border: 1px solid var(--border-control);
   border-radius: var(--radius-card);
   background: var(--surface-raised);
   box-shadow: var(--shadow-card);
 }
 .book-reader__details summary {
-  position: sticky;
-  z-index: 2;
-  top: 0;
   min-height: 44px;
   padding: .55rem .8rem;
   cursor: pointer;
   color: var(--primary);
   font-weight: 650;
-  background: var(--surface-raised);
 }
-.book-reader__details summary [data-book-count] { float: inline-end; color: var(--muted); font-weight: 600; }
-.book-reader__contents { padding: 0 .72rem .5rem; }
+.book-reader__details[open] > summary { border-bottom: 1px solid var(--border); }
+.book-reader__count { float: inline-end; margin-inline-start: .5rem; color: var(--muted); font-weight: 600; }
+.book-reader__contents {
+  max-height: calc(var(--book-reader-height) - 44px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 .72rem .5rem;
+}
 .book-reader__contents > .quiet-link { font-family: var(--serif); }
 .book-reader__contents .book-progress { margin-bottom: .65rem; }
 .book-reader .book-timeline__entry a { font-size: 1rem; }
@@ -216,6 +230,6 @@
     margin: var(--space-6) auto 0;
   }
   .journal-reader-layout[data-book-active] :is(.article-body, .book-reader) { width: 100%; margin: 0; }
-  .book-reader__details { max-height: min(72dvh, 42rem); }
+  .book-reader__details { --book-reader-height: min(72dvh, 42rem); }
 }
 html[data-reading="on"] :is(.book-reader, .book-open-link, .book-chapter-controls) { display: none !important; }

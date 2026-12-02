@@ -1,6 +1,6 @@
 # Bàn giao phát triển Hương Thiền Nature
 
-Cập nhật 02/12/2026 · Tản văn có thư viện sách vi/en tại `/vi/tan-van/thu-vien/` và `/en/journal/library/`. Xếp bài trong `src/data/journal-books.ts`. Khi đăng một chương đã lên lịch, thay mục sắp viết bằng slug bài và giữ vị trí trong mục lục. Bìa ở `public/media/journal-books/`. Chế độ sách dùng `?book=` trên đường dẫn bài hiện có và lưu tiến trình trong `localStorage` với khóa `htn:book-progress:v1`.
+Cập nhật 02/12/2026 · Phiên bản 2.32.1 có nút Đọc tiếp trên kệ sách và cuộn mục lục tới chương đang mở. Thư viện vi/en tại `/vi/tan-van/thu-vien/` và `/en/journal/library/`. Xếp bài trong `src/data/journal-books.ts`. Khi đăng một chương đã lên lịch, thay mục sắp viết bằng slug bài và giữ vị trí trong mục lục. Bìa ở `public/media/journal-books/`. Chế độ sách dùng `?book=` trên đường dẫn bài hiện có và lưu tiến trình trong `localStorage` với khóa `htn:book-progress:v1`.
 
 Cập nhật 01/12/2026 · Website 2.31.0 bổ sung bình luận cho mỗi bài Tản văn vi/en. Phần khách đọc dùng `ArticleComments.astro`. Bình luận nằm trong D1 và chỉ hiển thị khi được duyệt. Trang quản trị `/quan-ly-binh-luan/` mở từ email Resend. Xem mục Bình luận Tản văn trong `DEPLOYMENT.md` để kiểm tra cấu hình.
 

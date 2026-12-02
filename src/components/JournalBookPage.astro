@@ -6,7 +6,7 @@ import Breadcrumb from './Breadcrumb.astro';
 import Arrow from './Arrow.astro';
 import BookProgress from './BookProgress.astro';
 import BookChapterTimeline from './BookChapterTimeline.astro';
-import { bookCover, bookPath, booksPath, bookViewData, chaptersFor, isPublishedChapter, type JournalBook } from '../data/journal-books';
+import { bookCover, bookCoverSize, bookPath, booksPath, bookViewData, chaptersFor, isPublishedChapter, type JournalBook } from '../data/journal-books';
 import { booksCopy } from '../data/journal-books-copy';
 import type { Language } from '../data/site';
 import '../styles/journal-books.css';
@@ -21,14 +21,14 @@ const chapters = chaptersFor(book, lang);
 const published = chapters.filter(isPublishedChapter);
 const cover = bookCover(book);
 ---
-<BaseLayout {lang} title={title + ' | Hương Thiền Nature'} {description} {alternatePath} image={cover} imageDetails={{ type: 'image/webp', width: 408, height: 510, alt: book.coverAlt[lang] }}>
+<BaseLayout {lang} title={title + ' | Hương Thiền Nature'} {description} {alternatePath} image={cover} imageDetails={{ type: 'image/webp', ...bookCoverSize, alt: book.coverAlt[lang] }}>
   <Header {lang} {alternatePath} />
   <main id="main-content" tabindex="-1" class="journal-book-page" {...bookViewData(book, lang, chapters)}>
     <div class="shell">
       <Breadcrumb {lang} current={title} parent={{ label: t.library, href: booksPath(lang) }} />
       <header class="book-detail-header">
         <figure class="book-cover">
-          <img src={cover} alt={book.coverAlt[lang]} width="408" height="510" decoding="async" fetchpriority="high" />
+          <img src={cover} alt={book.coverAlt[lang]} {...bookCoverSize} decoding="async" fetchpriority="high" />
         </figure>
         <div>
           <h1>{title}</h1>
