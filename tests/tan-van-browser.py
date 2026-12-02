@@ -344,10 +344,32 @@ with sync_playwright() as p:
         assert page.locator('.book-card__resume:visible').count() == 1
         shelf_resume.click()
         assert page.url.endswith('#section-3')
-        page.get_by_role('button', name='Đánh dấu đã đọc', exact=True).click()
+        panel = page.get_by_role('region', name='Tiến trình đọc', exact=True)
+        panel.wait_for()
+        assert panel.locator('[data-book-current-state]').inner_text() == 'Chưa đánh dấu'
+        assert panel.get_by_role('progressbar').get_attribute('max') == '3'
+        assert panel.locator('[data-book-count]').inner_text() == '0/3'
+        next_card = panel.locator('.book-chapter-next')
+        assert next_card.get_attribute('href').endswith('o-lai-voi-cam-xuc-manh/?book=tro-ve-lam-ban-voi-minh')
+        assert abs(next_card.bounding_box()['width'] - panel.locator('nav').bounding_box()['width']) < 1
+        mark = panel.get_by_role('button', name='Đánh dấu đã đọc', exact=True)
+        if width == 320:
+            assert mark.bounding_box()['height'] >= 44
+            assert mark.bounding_box()['width'] > next_card.bounding_box()['width'] * .8
+        mark.click()
         page.get_by_text('Đã đánh dấu chương này là đã đọc.', exact=True).wait_for()
         assert page.locator('.book-reader summary [data-book-count]').inner_text() == '1/3'
-        assert page.locator('.book-chapter-next').get_attribute('href').endswith('o-lai-voi-cam-xuc-manh/?book=tro-ve-lam-ban-voi-minh')
+        assert panel.locator('[data-book-current-state]').inner_text() == 'Đã đọc'
+        assert panel.get_by_role('progressbar').get_attribute('value') == '1'
+        if width == 320:
+            undo = panel.get_by_role('button', name='Bỏ đánh dấu', exact=True)
+            assert 'button--tonal' in undo.get_attribute('class').split()
+            problems += axe_violations(page, 'Reading progress after marking a chapter')
+            undo.click()
+            assert panel.locator('[data-book-current-state]').inner_text() == 'Chưa đánh dấu'
+            assert panel.locator('[data-book-count]').inner_text() == '0/3'
+            assert page.locator('.book-reader summary [data-book-count]').inner_text() == '0/3'
+            mark.click()
         page.goto(book_url, wait_until='domcontentloaded')
         page.wait_for_function('document.querySelector("[data-book-progress]").value === 1')
         assert page.locator('.book-timeline [data-chapter-state="read"]').count() == 1
@@ -378,7 +400,7 @@ with sync_playwright() as p:
             }""")
             problems += axe_violations(page, f'Book reader @{width}')
         context.close()
-    report.append('Library on phone, landscape phone, tablet and desktop: saved section, direct shelf resume, current chapter visible, planned chapters, shared comments and separate journal view')
+    report.append('Library on phone, landscape phone, tablet and desktop: saved section, progress and undo, full-width single chapter link, current chapter visible, planned chapters, shared comments and separate journal view')
 
     # ---------- No JavaScript ----------
     context = browser.new_context(java_script_enabled=False, viewport={'width': 390, 'height': 900})

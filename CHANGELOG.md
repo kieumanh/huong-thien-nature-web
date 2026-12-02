@@ -1,3 +1,9 @@
+## 2.32.2 — Tiến trình đọc ở cuối chương
+
+- Khung cuối chương có số chương, nhãn trạng thái và thanh tiến trình cho toàn cuốn.
+- Nút Đánh dấu đã đọc dễ bấm trên điện thoại. Trạng thái, thanh tiến trình và mục lục cập nhật ngay khi đánh dấu hoặc bỏ đánh dấu.
+- Liên kết chương kế bên dùng hết chiều ngang khi chỉ có một chương để chuyển. Liên kết về mục lục và dạng Tản văn nằm riêng ở chân khung.
+
 ## 2.32.1 — Đọc tiếp ngay từ Thư viện sách
 
 - Gắn năm tranh bìa đã tạo riêng cho từng sách, tối ưu WebP 512 × 640 px.

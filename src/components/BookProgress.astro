@@ -5,12 +5,17 @@ import { booksCopy } from '../data/journal-books-copy';
 interface Props {
   lang: Language;
   total: number;
+  showChapterCount?: boolean;
 }
-const { lang, total } = Astro.props;
+const { lang, total, showChapterCount = false } = Astro.props;
 const t = booksCopy[lang];
 ---
 <div class="book-progress" data-book-progress-panel hidden>
-  <div class="book-progress__caption"><span>{t.progress}</span><span data-book-count aria-hidden="true">0/{total}</span></div>
+  <div class="book-progress__caption">
+    {showChapterCount
+      ? <span><strong data-book-count>0/{total}</strong> {t.chaptersRead}</span>
+      : <><span>{t.progress}</span><span data-book-count aria-hidden="true">0/{total}</span></>}
+  </div>
   <progress aria-label={t.progress} data-book-progress value="0" max={total}></progress>
 </div>
 <script>

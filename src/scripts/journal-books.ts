@@ -83,6 +83,8 @@ function initBook(root: HTMLElement) {
   }
 
   const mark = root.querySelector<HTMLButtonElement>('[data-book-mark]');
+  const controls = root.querySelector('[data-book-controls]');
+  const currentState = controls?.querySelector('[data-book-current-state]');
   const notice = root.querySelector<HTMLElement>('[data-book-status]');
   const resume = root.querySelector<HTMLAnchorElement>('[data-book-resume]');
   const label = resume?.querySelector<HTMLElement>('[data-book-resume-label]');
@@ -110,7 +112,9 @@ function initBook(root: HTMLElement) {
 
     if (mark && readingSlug) {
       const done = complete.has(readingSlug);
-      mark.setAttribute('aria-pressed', String(done));
+      controls?.toggleAttribute('data-chapter-read', done);
+      if (currentState) currentState.textContent = done ? t.read : t.notMarked;
+      mark.classList.toggle('button--tonal', done);
       mark.textContent = done ? t.unmark : t.mark;
     }
 
@@ -183,7 +187,10 @@ function initBook(root: HTMLElement) {
       progress.completed = [...completed];
     });
     render();
-    if (notice) notice.textContent = stored ? done ? t.saved : t.unmarked : t.storageError;
+    if (notice) {
+      notice.classList.toggle('sr-only', stored);
+      notice.textContent = stored ? done ? t.saved : t.unmarked : t.storageError;
+    }
   });
 }
 
