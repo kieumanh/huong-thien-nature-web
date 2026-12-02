@@ -114,6 +114,7 @@ function initBook(root: HTMLElement) {
       const done = complete.has(readingSlug);
       controls?.toggleAttribute('data-chapter-read', done);
       if (currentState) currentState.textContent = done ? t.read : t.notMarked;
+      mark.classList.toggle('button--tonal', done);
       mark.textContent = done ? t.unmark : t.mark;
     }
 

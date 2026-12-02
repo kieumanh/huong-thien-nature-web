@@ -245,12 +245,7 @@
 .book-chapter-controls .book-progress progress { height: .53rem; background-color: var(--surface-raised); }
 .book-chapter-controls .book-progress progress::-webkit-progress-bar { background-color: var(--surface-raised); }
 .book-chapter-controls [data-book-mark] { min-height: 44px; justify-content: center; text-align: center; }
-.book-chapter-controls[data-chapter-read] [data-book-mark] {
-  background: var(--surface-raised);
-  color: var(--primary);
-  border-color: var(--border-control);
-}
-.book-chapter-controls[data-chapter-read] [data-book-mark]:hover { border-color: var(--primary); }
+.book-chapter-controls [data-book-mark].button--tonal { border-color: var(--border-control); }
 .book-chapter-controls__notice:empty { display: none; }
 .book-chapter-controls__notice { color: var(--foreground); font-size: var(--type-caption); }
 .book-chapter-pagination { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .55rem; }
@@ -270,7 +265,8 @@
 .book-chapter-pagination a small { display: block; margin-bottom: .18rem; color: var(--primary); font: 700 var(--type-caption)/1.4 var(--sans); }
 .book-chapter-pagination a svg { flex-shrink: 0; }
 .book-chapter-next { background: var(--surface-warm); }
-.book-chapter-previous svg { order: -1; transform: rotate(180deg); }
+.book-chapter-next svg { transform: rotate(45deg); }
+.book-chapter-previous svg { order: -1; transform: rotate(225deg); }
 .book-chapter-previous > span { flex: 1; }
 .article-body .book-chapter-pagination a:not(.button) { text-decoration: none; }
 .book-chapter-pagination a:is(:hover, :focus-visible),

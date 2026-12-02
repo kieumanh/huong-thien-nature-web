@@ -362,8 +362,10 @@ with sync_playwright() as p:
         assert panel.locator('[data-book-current-state]').inner_text() == 'Đã đọc'
         assert panel.get_by_role('progressbar').get_attribute('value') == '1'
         if width == 320:
+            undo = panel.get_by_role('button', name='Bỏ đánh dấu', exact=True)
+            assert 'button--tonal' in undo.get_attribute('class').split()
             problems += axe_violations(page, 'Reading progress after marking a chapter')
-            panel.get_by_role('button', name='Bỏ đánh dấu', exact=True).click()
+            undo.click()
             assert panel.locator('[data-book-current-state]').inner_text() == 'Chưa đánh dấu'
             assert panel.locator('[data-book-count]').inner_text() == '0/3'
             assert page.locator('.book-reader summary [data-book-count]').inner_text() == '0/3'
