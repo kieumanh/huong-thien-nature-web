@@ -21,7 +21,6 @@ const next = published[index + 1];
 const viewData = book ? bookViewData(book, lang, chapters) : {};
 ---
 <div
-  class="journal-reader-layout"
   {...viewData}
   data-book-reader={book ? slug : undefined}
   data-book-alternate={book ? bookChapterPath(lang === 'vi' ? 'en' : 'vi', book, slug) : undefined}
@@ -30,17 +29,18 @@ const viewData = book ? bookViewData(book, lang, chapters) : {};
     <aside class="book-reader" data-book-only hidden aria-label={t.contents}>
       <details class="book-reader__details" data-book-details>
         <summary>
-          {t.contents} <span aria-hidden="true">·</span> {t.chapter} {current.number}
+          <span>{t.contents} <span aria-hidden="true">·</span> {t.chapter} {current.number}</span>
           <span class="book-reader__count"><span class="sr-only">{t.progress} </span><span data-book-count>0/{published.length}</span></span>
+          <svg class="book-reader__chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
         </summary>
         <div class="book-reader__contents" data-book-contents>
           <a class="quiet-link" href={bookPath(lang, book)}>{book.title[lang]}</a>
-          <BookProgress {lang} total={published.length} />
-          <BookChapterTimeline {lang} {chapters} current={slug} />
+          <BookChapterTimeline {lang} {chapters} current={slug} compact />
         </div>
       </details>
     </aside>
   )}
+  <slot name="cover" />
   <div class="article-body">
     {book && <p class="book-open-link" data-journal-only><a class="quiet-link js-only" href={bookChapterPath(lang, book, slug)}>{t.openInBook} <span aria-hidden="true">→</span></a></p>}
     <slot />

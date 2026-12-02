@@ -389,8 +389,10 @@ with sync_playwright() as p:
             details.wait_for(state='visible')
             summary = details.locator('summary')
             assert 'Chương 11' in summary.inner_text()
-            if details.get_attribute('open') is None:
-                summary.click()
+            assert details.get_attribute('open') is None
+            assert page.locator('.book-reader').evaluate("(el) => el.getBoundingClientRect().bottom <= document.querySelector('.article-cover').getBoundingClientRect().top")
+            assert details.locator('.book-timeline--compact').count() == 1
+            summary.click()
             page.wait_for_function("""() => {
                 const details = document.querySelector('[data-book-details]');
                 const contents = details.querySelector('[data-book-contents]');
@@ -399,8 +401,10 @@ with sync_playwright() as p:
                 return contents.scrollTop > 0 && current.top >= panel.top && current.bottom <= panel.bottom;
             }""")
             problems += axe_violations(page, f'Book reader @{width}')
+            page.evaluate("window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })")
+            assert page.locator('.book-reader').evaluate("(el) => el.getBoundingClientRect().bottom < 0")
         context.close()
-    report.append('Library on phone, landscape phone, tablet and desktop: saved section, progress and undo, full-width single chapter link, current chapter visible, planned chapters, shared comments and separate journal view')
+    report.append('Library on phone, landscape phone, tablet and desktop: saved section, progress and undo, compact contents above cover, contents scroll away with the article, shared comments and separate journal view')
 
     # ---------- No JavaScript ----------
     context = browser.new_context(java_script_enabled=False, viewport={'width': 390, 'height': 900})

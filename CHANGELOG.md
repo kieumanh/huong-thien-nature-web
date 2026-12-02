@@ -1,3 +1,8 @@
+## 2.32.3 — Mục lục sách gọn ở đầu bài
+
+- Mục lục sách đặt trước ảnh bìa và cuộn cùng bài viết trên mọi màn hình.
+- Thanh mục lục thu gọn mặc định, hiện chương hiện tại và số chương đã đọc. Khi mở, danh sách hiện theo dòng ngắn và cuộn tới chương đang đọc.
+
 ## 2.32.2 — Tiến trình đọc ở cuối chương
 
 - Khung cuối chương có số chương, nhãn trạng thái và thanh tiến trình cho toàn cuốn.

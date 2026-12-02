@@ -16,6 +16,12 @@ type Release = {
 
 export const releases: Release[] = [
   {
+    version: '2.32.3',
+    date: '2026-12-02',
+    vi: ['Mục lục sách gọn ở đầu bài', 'Mục lục thu gọn trước ảnh bìa. Mở để xem các chương và cuộn xuống khi muốn tiếp tục đọc.'],
+    en: ['Compact book contents at the top', 'The collapsed contents sit above the cover. Expand to browse chapters, then scroll down to continue reading.'],
+  },
+  {
     version: '2.32.2',
     date: '2026-12-02',
     vi: ['Tiến trình đọc ở cuối chương', 'Xem số chương đã đọc, đánh dấu chương hiện tại và chuyển sang chương tiếp ngay trong một khung gọn trên điện thoại.'],
