@@ -16,6 +16,12 @@ type Release = {
 
 export const releases: Release[] = [
   {
+    version: '2.33.0',
+    date: '2026-12-02',
+    vi: ['Hoàn thiện năm sách Tản văn', 'Mười chương từng ghi Sắp viết và năm chương bổ sung đã có thể đọc. Các bài mới có ảnh Pixabay, bài thực hành và năm minh họa động cho những nội dung cần nhìn từng bước.'],
+    en: ['All five Journal books completed', 'Ten planned chapters and five additional chapters are ready to read, with Pixabay photographs, practical exercises and five original animated diagrams.'],
+  },
+  {
     version: '2.32.6',
     date: '2026-12-02',
     vi: ['Rút gọn trang Tarot', 'Gỡ mục “Bộ bài và những lần gặp gỡ” khỏi trang Tarot.'],

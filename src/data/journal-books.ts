@@ -12,8 +12,6 @@ export interface JournalBook {
   chapters: readonly (string | Draft)[];
 }
 
-const planned = (vi: string, en: string): Draft => ({ title: { vi, en } });
-
 // Replace a planned chapter with its article slug once the article is published.
 export const journalBooks: readonly JournalBook[] = [
   {
@@ -31,9 +29,9 @@ export const journalBooks: readonly JournalBook[] = [
     chapters: [
       'what-is-meditation', 'meditation-for-beginners', 'start-meditating-at-home', 'meditation-posture',
       'breath-meditation', 'natural-breathing', 'body-mindfulness', 'wandering-mind', 'when-meditation-is-difficult',
-      planned('Từ ngồi yên đến thiền hành', 'From Sitting to Walking Meditation'),
+      'walking-meditation',
       'meditation-habit',
-      planned('Ghi chép sau một tuần thực tập', 'Notes After a Week of Practice'),
+      'first-week-practice-notes', 'adapting-meditation-practice',
     ],
   },
   {
@@ -50,9 +48,9 @@ export const journalBooks: readonly JournalBook[] = [
     },
     chapters: [
       'healing-as-coming-home',
-      planned('Gọi tên điều đang xảy ra bên trong', 'Naming What Is Happening Inside'),
+      'naming-what-we-feel',
       'staying-with-strong-emotions', 'walking-through-loss',
-      planned('Tìm điểm tựa trong những ngày lòng nặng', 'Finding Support on Heavy-Hearted Days'),
+      'finding-support-on-heavy-days', 'speaking-to-yourself-kindly',
     ],
   },
   {
@@ -69,8 +67,7 @@ export const journalBooks: readonly JournalBook[] = [
     },
     chapters: [
       'loving-kindness-meditation', 'gentle-boundaries',
-      planned('Lắng nghe khi hai người bất đồng', 'Listening When We Disagree'),
-      planned('Nói điều mình cần với sự tử tế', 'Speaking Kindly About What We Need'),
+      'listening-through-disagreement', 'asking-with-kindness', 'repair-after-an-argument',
     ],
   },
   {
@@ -87,9 +84,9 @@ export const journalBooks: readonly JournalBook[] = [
     },
     chapters: [
       'everyday-mindfulness', 'returning-attention',
-      planned('Có mặt khi ăn và làm việc nhà', 'Being Present at Meals and During Chores'),
+      'being-present-at-meals-and-chores',
       'small-joys-gratitude', 'seven-layers',
-      planned('Một khoảng dừng trước khi mở điện thoại', 'A Pause Before Picking Up Your Phone'),
+      'pause-before-picking-up-your-phone', 'moving-between-moments',
     ],
   },
   {
@@ -106,9 +103,9 @@ export const journalBooks: readonly JournalBook[] = [
     },
     chapters: [
       'listening-to-nature', 'mindful-gardening',
-      planned('Quan sát nắng, gió và nước trong vườn', 'Observing Sun, Wind and Water in the Garden'),
+      'observing-sun-wind-and-water',
       'sun-moon-rhythms',
-      planned('Ghi lại một mùa trong khu vườn', 'Keeping a Journal Through a Season in the Garden'),
+      'keeping-a-garden-season-journal', 'one-small-garden-trial',
     ],
   },
 ];

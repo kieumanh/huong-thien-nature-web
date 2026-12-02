@@ -10,6 +10,7 @@ import { articleTopics, articleWords, curatedRank, featuredArticle, journalTopic
 import { articleReflections } from '../src/data/article-reflections.ts';
 import { coverOverrides } from '../src/data/article-covers.ts';
 import { articlePhotos } from '../src/data/article-photos.ts';
+import { bookChapterArticles } from '../src/data/library-chapters/index.ts';
 import { frequencyEmpathy, homeEmpathy, tarotEmpathy } from '../src/data/empathy.ts';
 
 const langs = ['vi', 'en'] as const;
@@ -26,7 +27,7 @@ test('five new healing articles are 1,200–2,200 Vietnamese words with an Engli
   }
 });
 
-test('every article shows at least three images in both languages, none from new stock photos', () => {
+test('every article shows at least three documented images in both languages', () => {
   for (const article of articles) {
     for (const lang of langs) {
       const content = article.translations[lang];
@@ -37,7 +38,10 @@ test('every article shows at least three images in both languages, none from new
         assert.ok(figure.after >= 1 && figure.after <= content.sections.length);
         assert.ok(figure.alt.length > 20 && figure.caption.length > 8);
         assert.ok(existsSync(new URL(`../public${figure.src}`, import.meta.url)), figure.src);
-        assert.ok(!figure.src.includes('pixabay'));
+        if (figure.src.includes('pixabay')) {
+          assert.ok(bookChapterArticles.some(entry => entry.slug === article.slug), article.slug);
+          assert.match(figure.source ?? '', /^https:\/\/pixabay\.com\/photos\//);
+        }
       }
     }
   }
@@ -47,7 +51,23 @@ test('every article shows at least three images in both languages, none from new
       assert.ok(svg.startsWith('<svg') && svg.includes('<title>') && !/<script|href="http/i.test(svg), `${file} is a safe, titled illustration`);
     }
   }
-  assert.ok(Object.values(articleFigures).flat().every(item => /^(album|ill):/.test(item.ref)));
+  assert.ok(Object.values(articleFigures).flat().every(item => /^(album|ill|pixabay):/.test(item.ref)));
+});
+
+test('all fifteen library additions have full Vietnamese chapters, English editions and local sourced photographs', () => {
+  const addedSlugs = new Set(bookChapterArticles.map(article => article.slug));
+  assert.equal(addedSlugs.size, 15);
+  assert.equal(new Set(bookChapterArticles.map(article => article.image)).size, 15);
+  const got = journalBooks.flatMap(book => chaptersFor(book, 'vi')).filter(isPublishedChapter);
+  assert.equal(got.filter(chapter => addedSlugs.has(chapter.article.slug)).length, 15);
+  for (const article of bookChapterArticles) {
+    const { vi, en } = article.translations;
+    const mainWords = [vi.introduction, ...vi.sections.flatMap(section => section.paragraphs)].join(' ').trim().split(/\s+/).length;
+    assert.ok(mainWords >= 1000 && articleWords(article, 'vi') <= 2200, article.slug);
+    assert.ok(en.sections.length >= 5 && en.practice.steps.length >= 4, article.slug);
+    assert.match(articlePhotos[article.image]?.source ?? '', /^https:\/\/pixabay\.com\/photos\//);
+    for (const slug of article.relatedSlugs ?? []) assert.ok(articles.some(item => item.slug === slug), slug);
+  }
 });
 
 test('every article belongs to exactly one topic and every topic has articles', () => {

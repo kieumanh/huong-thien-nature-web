@@ -5,6 +5,7 @@ import { rootsArticles } from './roots-articles.ts';
 import { healingArticles } from './healing-articles.ts';
 import { coverOverrides } from './article-covers.ts';
 import { skyRhythmArticle } from './sky-rhythm-article.ts';
+import { bookChapterArticles } from './library-chapters/index.ts';
 
 export type ArticleTranslation = {
   category: string;
@@ -39,6 +40,7 @@ export type Article = {
 };
 
 const baseArticles: Article[] = [
+  ...bookChapterArticles,
   ...healingArticles,
   skyRhythmArticle,
   meditationChallenges,

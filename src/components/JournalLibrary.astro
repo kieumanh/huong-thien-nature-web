@@ -32,6 +32,7 @@ const alternatePath = booksPath(lang === 'vi' ? 'en' : 'vi');
       {journalBooks.map(book => {
         const chapters = chaptersFor(book, lang);
         const published = chapters.filter(isPublishedChapter);
+        const planned = chapters.length - published.length;
         const titleId = 'book-title-' + book.id;
         return (
           <li class="book-card zen-card" {...bookViewData(book, lang, chapters)}>
@@ -41,7 +42,7 @@ const alternatePath = booksPath(lang === 'vi' ? 'en' : 'vi');
             <div class="book-card__body">
               <h2 id={titleId}><a href={bookPath(lang, book)}>{book.title[lang]}</a></h2>
               <p>{book.description[lang]}</p>
-              <p class="book-counts">{published.length} {t.published} <span aria-hidden="true">·</span> {chapters.length - published.length} {t.planned}</p>
+              <p class="book-counts">{published.length} {t.published}{planned > 0 && <> <span aria-hidden="true">·</span> {planned} {t.planned}</>}</p>
               <BookProgress {lang} total={published.length} />
               <a class="quiet-link book-card__resume" href={published[0].href} aria-describedby={titleId} data-book-resume data-book-resume-when-started hidden>
                 <span data-book-resume-label>{t.resume}</span> <Arrow />

@@ -132,7 +132,9 @@ const schema = {
             </aside>)}
             {figures.filter(figure => figure.after === index + 1).map(figure => <figure class="article-illustration article-figure">
               <img src={figure.src} width={figure.width} height={figure.height} alt={figure.alt} loading="lazy" decoding="async" />
-              <figcaption>{figure.caption} <span class="article-figure__credit">{figure.credit}</span></figcaption>
+              <figcaption>{figure.caption} {figure.source
+                ? <a class="article-figure__credit" href={figure.source}>{figure.credit}</a>
+                : <span class="article-figure__credit">{figure.credit}</span>}</figcaption>
             </figure>)}
           </>
         ))}
