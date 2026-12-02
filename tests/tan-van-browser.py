@@ -300,13 +300,15 @@ with sync_playwright() as p:
     report.append('axe (WCAG 2.2 AA tags) on listing, empty state and article, both languages, 390 and 1280 px' if axe_path else 'axe skipped: AXE_PATH not set')
 
     # ---------- Book library and reading position ----------
-    for width in [320, 820, 1440]:
-        context = browser.new_context(viewport={'width': width, 'height': 900}, reduced_motion='reduce')
+    for width, height in [(320, 650), (740, 390), (820, 900), (1440, 900)]:
+        context = browser.new_context(viewport={'width': width, 'height': height}, reduced_motion='reduce')
         page = context.new_page()
         page.goto(base + listing('vi'), wait_until='domcontentloaded')
         page.get_by_role('link', name='Thư viện sách', exact=True).click()
         assert page.url.endswith('/vi/tan-van/thu-vien/')
+        library_url = page.url
         assert page.locator('.book-card').count() == 5
+        assert page.locator('.book-card__resume:visible').count() == 0
         if width in [320, 1440]:
             problems += axe_violations(page, f'Book library @{width}')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -331,8 +333,14 @@ with sync_playwright() as p:
         page.goto(book_url, wait_until='domcontentloaded')
         resume = page.locator('[data-book-resume]')
         page.get_by_role('link', name='Đọc tiếp', exact=True).wait_for()
-        assert resume.get_attribute('href').endswith('#section-3')
-        resume.click()
+        saved_href = resume.get_attribute('href')
+        assert saved_href.endswith('#section-3')
+        page.goto(library_url, wait_until='domcontentloaded')
+        shelf_resume = page.get_by_role('link', name='Đọc tiếp', exact=True)
+        shelf_resume.wait_for()
+        assert shelf_resume.get_attribute('href') == saved_href
+        assert page.locator('.book-card__resume:visible').count() == 1
+        shelf_resume.click()
         assert page.url.endswith('#section-3')
         page.get_by_role('button', name='Đánh dấu đã đọc', exact=True).click()
         page.get_by_text('Đã đánh dấu chương này là đã đọc.', exact=True).wait_for()
@@ -348,8 +356,27 @@ with sync_playwright() as p:
             page.get_by_role('link', name='Coming Home to Yourself', exact=True).click()
             page.get_by_role('link', name='Continue reading', exact=True).wait_for()
             assert page.locator('[data-book-count]').inner_text() == '1/3'
+
+        if width in [320, 1440]:
+            page.goto(library_url, wait_until='domcontentloaded')
+            page.get_by_role('link', name='Bắt đầu từ một hơi thở', exact=True).click()
+            page.locator('#book-contents [data-book-chapter] a').last.click()
+            details = page.locator('[data-book-details]')
+            details.wait_for(state='visible')
+            summary = details.locator('summary')
+            assert 'Chương 11' in summary.inner_text()
+            if details.get_attribute('open') is None:
+                summary.click()
+            page.wait_for_function("""() => {
+                const details = document.querySelector('[data-book-details]');
+                const contents = details.querySelector('[data-book-contents]');
+                const current = details.querySelector('[aria-current="step"]').closest('li').getBoundingClientRect();
+                const panel = contents.getBoundingClientRect();
+                return contents.scrollTop > 0 && current.top >= panel.top && current.bottom <= panel.bottom;
+            }""")
+            problems += axe_violations(page, f'Book reader @{width}')
         context.close()
-    report.append('Library at 320/820/1440 px: five books, planned chapters, last section, shared comments, reading progress and separate journal view')
+    report.append('Library on phone, landscape phone, tablet and desktop: saved section, direct shelf resume, current chapter visible, planned chapters, shared comments and separate journal view')
 
     # ---------- No JavaScript ----------
     context = browser.new_context(java_script_enabled=False, viewport={'width': 390, 'height': 900})

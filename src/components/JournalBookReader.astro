@@ -14,6 +14,7 @@ const book = bookForArticle(slug);
 const chapters = book ? chaptersFor(book, lang) : [];
 const published = chapters.filter(isPublishedChapter);
 const index = published.findIndex(chapter => chapter.article.slug === slug);
+const current = published[index];
 const previous = published[index - 1];
 const next = published[index + 1];
 const viewData = book ? bookViewData(book, lang, chapters) : {};
@@ -24,11 +25,14 @@ const viewData = book ? bookViewData(book, lang, chapters) : {};
   data-book-reader={book ? slug : undefined}
   data-book-alternate={book ? bookChapterPath(lang === 'vi' ? 'en' : 'vi', book, slug) : undefined}
 >
-  {book && (
+  {book && current && (
     <aside class="book-reader" data-book-only hidden aria-label={t.contents}>
       <details class="book-reader__details" data-book-details>
-        <summary>{t.contents} <span data-book-count aria-hidden="true">0/{published.length}</span></summary>
-        <div class="book-reader__contents">
+        <summary>
+          {t.contents} <span aria-hidden="true">·</span> {t.chapter} {current.number}
+          <span class="book-reader__count"><span class="sr-only">{t.progress} </span><span data-book-count>0/{published.length}</span></span>
+        </summary>
+        <div class="book-reader__contents" data-book-contents>
           <a class="quiet-link" href={bookPath(lang, book)}>{book.title[lang]}</a>
           <BookProgress {lang} total={published.length} />
           <BookChapterTimeline {lang} {chapters} current={slug} />

@@ -1,3 +1,9 @@
+## 2.32.1 — Đọc tiếp ngay từ Thư viện sách
+
+- Gắn năm tranh bìa đã tạo riêng cho từng sách, tối ưu WebP 512 × 640 px.
+- Hiện liên kết Đọc tiếp trên thẻ của sách đã mở. Điểm đọc theo mục được nhận diện cả trên màn hình thấp khi xoay ngang điện thoại.
+- Mục lục hiện số chương đang đọc và cuộn tới chương đó khi mở.
+
 ## 2.32.0 — Thư viện sách Tản văn
 
 - Mục Tản văn có hai lối xem song song. Thư viện song ngữ xếp 22 bài hiện có vào năm sách với bìa minh họa riêng và ghi rõ mười chương sắp viết.

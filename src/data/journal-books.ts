@@ -122,6 +122,7 @@ export const booksPath = (lang: Language) => journalPath(lang) + (lang === 'vi' 
 export const bookSlug = (lang: Language, book: JournalBook) => lang === 'vi' ? book.id : book.enSlug;
 export const bookPath = (lang: Language, book: JournalBook) => booksPath(lang) + bookSlug(lang, book) + '/';
 export const bookCover = (book: JournalBook) => '/media/journal-books/' + book.id + '.webp';
+export const bookCoverSize = { width: 512, height: 640 } as const;
 export const bookChapterPath = (lang: Language, book: JournalBook, slug: string) => articlePath(lang, slug) + '?book=' + book.id;
 export const bookForArticle = (slug: string) => journalBooks.find(book => book.chapters.includes(slug));
 
