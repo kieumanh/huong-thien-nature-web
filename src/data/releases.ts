@@ -16,6 +16,12 @@ type Release = {
 
 export const releases: Release[] = [
   {
+    version: '2.32.5',
+    date: '2026-12-02',
+    vi: ['Cập nhật ảnh hai khóa thực hành', 'Gỡ dòng hỏi giá khỏi ảnh bìa Tần Số Vàng và cập nhật ảnh Hương Thiền cầm bài ở phần Người đồng hành của khóa Tarot.'],
+    en: ['Updated images for two practice courses', 'Removed the quote banner from The Golden Frequency cover and added a photo of Hương Thiền holding tarot cards to the guide section of the tarot page.'],
+  },
+  {
     version: '2.32.3',
     date: '2026-12-02',
     vi: ['Mục lục sách gọn ở đầu bài', 'Mục lục thu gọn trước ảnh bìa. Mở để xem các chương và cuộn xuống khi muốn tiếp tục đọc.'],

@@ -1,3 +1,8 @@
+## 2.32.5 — Cập nhật ảnh hai khóa thực hành
+
+- Gỡ dòng hỏi giá qua Zalo khỏi ảnh bìa Tần Số Vàng tiếng Việt và tiếng Anh.
+- Dùng ảnh Hương Thiền cầm bài Tarot trong phần giới thiệu người đồng hành trên landing page Tarot.
+
 ## 2.32.3 — Mục lục sách gọn ở đầu bài
 
 - Mục lục sách đặt trước ảnh bìa và cuộn cùng bài viết trên mọi màn hình.
