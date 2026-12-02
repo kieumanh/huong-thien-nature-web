@@ -1,6 +1,7 @@
 ## 2.32.1 — Đọc tiếp ngay từ Thư viện sách
 
 - Gắn năm tranh bìa đã tạo riêng cho từng sách, tối ưu WebP 512 × 640 px.
+- Đặt họa tiết nền cạnh tiêu đề để kệ sách xuất hiện ngay trong màn hình đầu.
 - Hiện liên kết Đọc tiếp trên thẻ của sách đã mở. Điểm đọc theo mục được nhận diện cả trên màn hình thấp khi xoay ngang điện thoại.
 - Mục lục hiện số chương đang đọc và cuộn tới chương đó khi mở.
 

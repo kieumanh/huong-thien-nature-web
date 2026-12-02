@@ -308,6 +308,8 @@ with sync_playwright() as p:
         assert page.url.endswith('/vi/tan-van/thu-vien/')
         library_url = page.url
         assert page.locator('.book-card').count() == 5
+        first_cover = page.locator('.book-card .book-cover').first.bounding_box()
+        assert first_cover and first_cover['y'] + 40 < height, (width, height, first_cover)
         assert page.locator('.book-card__resume:visible').count() == 0
         if width in [320, 1440]:
             problems += axe_violations(page, f'Book library @{width}')
