@@ -10,7 +10,7 @@ import { frequencyLanding, frequencyReferences, frequencyScientists, frequencyTy
 
 const languages = ['vi', 'en'] as const;
 
-test('the course is listed with bilingual routes and social images that exist', () => {
+test('the course is listed with bilingual routes, a shared cover photo and localized alt text', () => {
   assert.ok(courses.includes(frequencyCourse));
   assert.equal(coursePath('vi', frequencyCourse), '/vi/khoa-thuc-hanh/tan-so-vang/');
   assert.equal(coursePath('en', frequencyCourse), '/en/practice-courses/golden-frequency/');
@@ -20,7 +20,8 @@ test('the course is listed with bilingual routes and social images that exist', 
     const bytes = readFileSync(new URL(`../public${image}`, import.meta.url));
     assert.equal(bytes.readUInt16BE(0), 0xffd8, 'social image must be a JPEG');
   }
-  assert.notEqual(courseImage(frequencyCourse, 'vi'), courseImage(frequencyCourse, 'en'));
+  assert.equal(courseImage(frequencyCourse, 'vi'), courseImage(frequencyCourse, 'en'));
+  assert.notEqual(frequencyCourse.thumbnail.alt.vi, frequencyCourse.thumbnail.alt.en);
 });
 
 test('confirmed fee: 5.600.000 ₫ until Tết Âm lịch 2027, then 6.600.000 ₫', () => {

@@ -1,3 +1,7 @@
+## 2.32.4 — Ảnh bìa mới cho khóa Tần Số Vàng
+
+- Dùng ảnh mới trên thẻ khóa ở trang chủ, danh mục Khóa thực hành và bản xem trước khi chia sẻ liên kết tiếng Việt hoặc tiếng Anh.
+
 ## 2.32.3 — Mục lục sách gọn ở đầu bài
 
 - Mục lục sách đặt trước ảnh bìa và cuộn cùng bài viết trên mọi màn hình.
