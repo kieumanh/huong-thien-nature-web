@@ -51,13 +51,14 @@ export const tarotCourse = {
 export const frequencyCourse = {
   id: 'golden-frequency',
   thumbnail: {
-    src: '/media/guidance/tan-so-vang-cover.jpg',
+    src: '/media/guidance/tan-so-vang.jpg',
+    localized: { en: '/media/guidance/golden-frequency.jpg' },
     width: 1200,
     height: 630,
     credit: 'Hương Thiền Nature',
     alt: {
-      vi: 'Một người đeo kính râm cầm bốn lá bài Tarot.',
-      en: 'A person wearing sunglasses holds four tarot cards.',
+      vi: 'Ảnh bìa khóa Tần Số Vàng: những vòng sóng vàng lan tỏa trên nền trời đêm, kèm dòng chữ “Làm chủ năng lượng tần số cao”.',
+      en: 'The Golden Frequency cover: golden rings of waves spreading across a night sky, with the words “Mastering high-frequency energy”.',
     },
   },
   vi: {

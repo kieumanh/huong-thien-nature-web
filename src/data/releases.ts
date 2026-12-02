@@ -16,12 +16,6 @@ type Release = {
 
 export const releases: Release[] = [
   {
-    version: '2.32.4',
-    date: '2026-12-02',
-    vi: ['Ảnh bìa mới cho khóa Tần Số Vàng', 'Ảnh mới xuất hiện trên trang chủ, danh mục Khóa thực hành và bản xem trước khi chia sẻ liên kết khóa.'],
-    en: ['New cover photo for The Golden Frequency', 'The new photo appears on the homepage, in the practice course catalogue and when sharing the course link.'],
-  },
-  {
     version: '2.32.3',
     date: '2026-12-02',
     vi: ['Mục lục sách gọn ở đầu bài', 'Mục lục thu gọn trước ảnh bìa. Mở để xem các chương và cuộn xuống khi muốn tiếp tục đọc.'],
