@@ -69,15 +69,11 @@ function initBook(root: HTMLElement) {
 
   if (readingSlug) {
     if (new URLSearchParams(location.search).get('book') !== id) return;
-    root.setAttribute('data-book-active', '');
     const main = root.closest('main');
     main?.querySelectorAll<HTMLElement>('[data-journal-only]').forEach(el => { el.hidden = true; });
     root.querySelectorAll<HTMLElement>('[data-book-only]').forEach(el => { el.hidden = false; });
     const details = root.querySelector<HTMLDetailsElement>('[data-book-details]');
-    if (details) {
-      followCurrentChapter(details);
-      details.open = matchMedia('(min-width: 64rem)').matches;
-    }
+    if (details) followCurrentChapter(details);
     const translatedLink = document.querySelector<HTMLAnchorElement>('.topbar a[hreflang="' + (lang === 'vi' ? 'en' : 'vi') + '"]');
     if (translatedLink && bookAlternate) translatedLink.href = bookAlternate;
   }
@@ -149,7 +145,7 @@ function initBook(root: HTMLElement) {
   function rememberPosition() {
     const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const scrollMargin = firstSection ? parseFloat(getComputedStyle(firstSection).scrollMarginTop) || 0 : 0;
-    // The section anchor leaves room for the sticky header and contents on short screens.
+    // Match the browser's fragment position below the header on short screens.
     const top = Math.max(scrollPadding + scrollMargin + 2, Math.min(window.innerHeight * .3, 180));
     const section = sections.find(element => element.getBoundingClientRect().top <= top)?.id;
     if (savedChapter && section === savedSection) return;
@@ -163,7 +159,7 @@ function initBook(root: HTMLElement) {
   }
 
   requestAnimationFrame(() => {
-    // Unhiding the sticky table of contents can move the target fragment.
+    // Showing the book contents above the cover can move the target fragment.
     initialAnchor?.scrollIntoView({ behavior: 'instant' });
     rememberPosition();
   });
