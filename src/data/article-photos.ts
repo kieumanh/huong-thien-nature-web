@@ -1,4 +1,5 @@
 import { albumPhotos, albumPhotoSrc } from './album.ts';
+import { chapterPhotos } from './library-chapters/photos.ts';
 
 // Pixabay source pages and intrinsic dimensions for the locally hosted photographs.
 const pixabayPhotos: Record<string, { source?: string; width: number; height: number }> = {
@@ -26,5 +27,6 @@ const pixabayPhotos: Record<string, { source?: string; width: number; height: nu
 // Album photographs (our own) may also be used as article covers.
 export const articlePhotos: Record<string, { source?: string; width: number; height: number }> = {
   ...pixabayPhotos,
+  ...Object.fromEntries(Object.entries(chapterPhotos).map(([id, photo]) => ['/media/pixabay-' + id + '.webp', photo])),
   ...Object.fromEntries(albumPhotos.map(photo => [albumPhotoSrc(photo), { width: photo.width, height: photo.height }])),
 };

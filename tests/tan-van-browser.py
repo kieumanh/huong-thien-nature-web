@@ -71,7 +71,7 @@ with sync_playwright() as p:
     total = int(page.evaluate('document.querySelectorAll("#journal-grid [data-journal-card]").length'))
     # Topic chip
     page.locator('.journal-topic[data-topic="thien-nhien"]').click()
-    assert visible_cards(page).count() == 3 and page.locator('[data-journal-count]').inner_text().startswith('3')
+    assert visible_cards(page).count() == 6 and page.locator('[data-journal-count]').inner_text().startswith('6')
     assert 'chu-de=thien-nhien' in page.url
     page.locator('.journal-topic[data-topic="all"]').click()
     # Search: diacritic-insensitive on title, then full text (needs the index)
@@ -93,9 +93,8 @@ with sync_playwright() as p:
     assert page.locator('#journal-search').input_value() == ''
     # Order: newest first on a fresh visit
     page.goto(base + listing('vi'), wait_until='domcontentloaded')
-    assert page.evaluate('document.querySelector("#journal-grid [data-journal-card]:not([hidden])").dataset.slug') == 'healing-as-coming-home'
     dates = page.evaluate('[...document.querySelectorAll("#journal-grid [data-journal-card]:not([hidden])")].map(card => card.dataset.date)')
-    assert dates[0] == '2026-11-24' and dates == sorted(dates, reverse=True), dates
+    assert dates[0] >= '2026-12-02' and dates == sorted(dates, reverse=True), dates
     # Pagination
     page.locator('.journal-page', has_text='2').first.click()
     assert visible_cards(page).count() == min(9, total - 9) and 'trang=2' in page.url
@@ -316,9 +315,10 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.get_by_role('link', name='Trở về làm bạn với mình', exact=True).click()
         book_url = page.url
-        assert page.locator('.book-timeline [data-book-chapter]').count() == 3
+        total_chapters = page.locator('.book-timeline [data-book-chapter]').count()
+        assert total_chapters == 6
         planned = page.locator('.book-timeline [data-chapter-state="planned"]')
-        assert planned.count() == 2 and planned.locator('a').count() == 0
+        assert planned.count() == 0
         if width in [320, 1440]:
             problems += axe_violations(page, f'Book contents @{width}')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -347,10 +347,10 @@ with sync_playwright() as p:
         panel = page.get_by_role('region', name='Tiến trình đọc', exact=True)
         panel.wait_for()
         assert panel.locator('[data-book-current-state]').inner_text() == 'Chưa đánh dấu'
-        assert panel.get_by_role('progressbar').get_attribute('max') == '3'
-        assert panel.locator('[data-book-count]').inner_text() == '0/3'
+        assert panel.get_by_role('progressbar').get_attribute('max') == str(total_chapters)
+        assert panel.locator('[data-book-count]').inner_text() == f'0/{total_chapters}'
         next_card = panel.locator('.book-chapter-next')
-        assert next_card.get_attribute('href').endswith('o-lai-voi-cam-xuc-manh/?book=tro-ve-lam-ban-voi-minh')
+        assert next_card.get_attribute('href').endswith('goi-ten-dieu-dang-xay-ra-ben-trong/?book=tro-ve-lam-ban-voi-minh')
         assert abs(next_card.bounding_box()['width'] - panel.locator('nav').bounding_box()['width']) < 1
         mark = panel.get_by_role('button', name='Đánh dấu đã đọc', exact=True)
         if width == 320:
@@ -358,7 +358,7 @@ with sync_playwright() as p:
             assert mark.bounding_box()['width'] > next_card.bounding_box()['width'] * .8
         mark.click()
         page.get_by_text('Đã đánh dấu chương này là đã đọc.', exact=True).wait_for()
-        assert page.locator('.book-reader summary [data-book-count]').inner_text() == '1/3'
+        assert page.locator('.book-reader summary [data-book-count]').inner_text() == f'1/{total_chapters}'
         assert panel.locator('[data-book-current-state]').inner_text() == 'Đã đọc'
         assert panel.get_by_role('progressbar').get_attribute('value') == '1'
         if width == 320:
@@ -367,8 +367,8 @@ with sync_playwright() as p:
             problems += axe_violations(page, 'Reading progress after marking a chapter')
             undo.click()
             assert panel.locator('[data-book-current-state]').inner_text() == 'Chưa đánh dấu'
-            assert panel.locator('[data-book-count]').inner_text() == '0/3'
-            assert page.locator('.book-reader summary [data-book-count]').inner_text() == '0/3'
+            assert panel.locator('[data-book-count]').inner_text() == f'0/{total_chapters}'
+            assert page.locator('.book-reader summary [data-book-count]').inner_text() == f'0/{total_chapters}'
             mark.click()
         page.goto(book_url, wait_until='domcontentloaded')
         page.wait_for_function('document.querySelector("[data-book-progress]").value === 1')
@@ -379,7 +379,7 @@ with sync_playwright() as p:
             page.goto(base + '/en/journal/library/', wait_until='domcontentloaded')
             page.get_by_role('link', name='Coming Home to Yourself', exact=True).click()
             page.get_by_role('link', name='Continue reading', exact=True).wait_for()
-            assert page.locator('[data-book-count]').inner_text() == '1/3'
+            assert page.locator('[data-book-count]').inner_text() == f'1/{total_chapters}'
 
         if width in [320, 1440]:
             page.goto(library_url, wait_until='domcontentloaded')
@@ -388,7 +388,7 @@ with sync_playwright() as p:
             details = page.locator('[data-book-details]')
             details.wait_for(state='visible')
             summary = details.locator('summary')
-            assert 'Chương 11' in summary.inner_text()
+            assert 'Chương 13' in summary.inner_text()
             assert details.get_attribute('open') is None
             assert page.locator('.book-reader').evaluate("(el) => el.getBoundingClientRect().bottom <= document.querySelector('.article-cover').getBoundingClientRect().top")
             assert details.locator('.book-timeline--compact').count() == 1

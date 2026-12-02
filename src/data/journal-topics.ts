@@ -1,5 +1,6 @@
 import type { Language } from './site';
 import { articles, type Article } from './articles.ts';
+import { bookChapterTopics } from './library-chapters/index.ts';
 
 // Topic groups for the journal (2.14.0). Readers click a group instead of typing a keyword.
 // Every published article belongs to exactly one topic; tests/journal.test.ts enforces this.
@@ -17,6 +18,7 @@ export const journalTopics = [
 export type JournalTopic = (typeof journalTopics)[number]['id'];
 
 export const articleTopics: Record<string, JournalTopic> = {
+  ...bookChapterTopics,
   'what-is-meditation': 'bat-dau', 'meditation-for-beginners': 'bat-dau', 'start-meditating-at-home': 'bat-dau', 'meditation-habit': 'bat-dau',
   'breath-meditation': 'hoi-tho-co-the', 'natural-breathing': 'hoi-tho-co-the', 'body-mindfulness': 'hoi-tho-co-the', 'meditation-posture': 'hoi-tho-co-the',
   'healing-as-coming-home': 'cam-xuc-chua-lanh', 'staying-with-strong-emotions': 'cam-xuc-chua-lanh', 'walking-through-loss': 'cam-xuc-chua-lanh',

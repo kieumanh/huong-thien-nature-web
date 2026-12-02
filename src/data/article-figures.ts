@@ -1,8 +1,10 @@
 import type { Language } from './site';
 import { albumPhoto, albumPhotoSrc } from './album.ts';
+import { bookChapterFigures } from './library-chapters/index.ts';
+import { chapterPhotos } from './library-chapters/photos.ts';
 
-// Extra images inside each journal article (2.14.0): our own illustrations (SVG, drawn for this site)
-// and real photographs from the album. No stock photos. `after` is the Vietnamese section number;
+// Extra images inside each journal article: original illustrations and photos from the album or Pixabay.
+// `after` is the Vietnamese section number;
 // the English version, which has fewer sections, places the figure proportionally.
 
 type Text = Record<Language, string>;
@@ -25,9 +27,35 @@ export const illustrations: Record<string, { alt: Text; caption: Text; localized
   'moon-mirror': { alt: { vi: 'Minh họa bóng một người ngồi yên bên mặt nước đêm, ánh trăng rọi xuống và những đốm sáng nhỏ từ trong lòng nhẹ nhàng bay lên.', en: 'Illustration of the silhouette of a person sitting still by night water, moonlight falling on them while small points of light drift up from within.' }, caption: { vi: 'Ánh trăng không gieo điều gì mới; nó chỉ làm sáng những gì đã có sẵn.', en: 'Moonlight plants nothing new; it only lights up what was already there.' } },
   'monthly-wheel': { localized: true, alt: { vi: 'Minh họa vòng thực hành theo tuần trăng với bốn điểm: mồng một gieo, mồng tám nuôi, rằm soi, hai mươi hai buông; một chấm sáng chạy quanh, ở giữa là vầng trăng đổi pha.', en: 'Illustration of a monthly practice wheel with four points: day 1 sow, day 8 tend, day 15 reflect, day 22 release; a point of light travels around it with a changing moon at the centre.' }, caption: { vi: 'Bốn mùa nhỏ trong một tháng trăng: gieo ý định, nuôi dưỡng, soi chiếu, buông bớt. Ngày trong hình chỉ là điểm tham khảo.', en: 'Four small seasons in a lunar month: sow an intention, tend it, reflect, release. The days shown are only guides.' } },
   'still-lake': { alt: { vi: 'Minh họa dãy núi và mặt trời in bóng trên mặt hồ phẳng lặng.', en: 'Illustration of mountains and the sun reflected in a still lake.' }, caption: { vi: 'Khi mặt hồ lặng, mình thấy rõ điều đang có.', en: 'When the lake is still, we see clearly what is there.' } },
+  'walking-attention': {
+    localized: true,
+    alt: { vi: 'Ba ô lần lượt minh họa chân chạm đất, chân nhấc lên và chân đặt xuống.', en: 'Three panels show contact with the ground, the foot lifting and the foot being placed.' },
+    caption: { vi: 'Thử nhận ra một điểm trong bước đi tự nhiên của mình. Ánh sáng lần lượt đi qua ba điểm để gợi chỗ chú ý.', en: 'Notice one part of an ordinary step. Each part lights briefly to suggest a place to give attention.' },
+  },
+  'naming-the-feeling': {
+    localized: true,
+    alt: { vi: 'Bốn ô minh họa sự việc, dấu hiệu, từ gọi tạm cho cảm xúc và điều mình cần.', en: 'Four panels represent the event, a sign, a tentative name for the feeling and a need.' },
+    caption: { vi: 'Một cách ghi bốn dòng. Từ gọi có thể thay đổi khi mình hiểu thêm.', en: 'Four prompts for a short note. You can revise the name as you understand more.' },
+  },
+  'listen-reflect-check': {
+    localized: true,
+    alt: { vi: 'Minh họa ba bước nghe hết, nhắc lại điều đã nghe và hỏi xem mình hiểu đúng chưa.', en: 'Three illustrated steps show listening fully, reflecting back and checking what you understood.' },
+    caption: { vi: 'Sau một lượt nghe, nhắc lại một ý và cho người kia cơ hội nói rõ thêm.', en: 'After listening, reflect one point and give the other person a chance to clarify.' },
+  },
+  'pause-before-the-phone': {
+    localized: true,
+    alt: { vi: 'Ba hình điện thoại có biểu tượng tạm dừng, ghi tên việc và hoàn thành một việc.', en: 'Three phones with symbols for pausing, naming the task and completing one task.' },
+    caption: { vi: 'Chọn một việc trước khi mở máy. Đến khi xong, mình có thể đặt máy xuống hoặc chủ động chuyển việc.', en: 'Choose one purpose before unlocking. When it is done, put the phone down or deliberately move on.' },
+  },
+  'observing-a-garden': {
+    localized: true,
+    alt: { vi: 'Sơ đồ một góc vườn với vệt nắng, mũi tên chỉ hướng gió và vệt nước chảy qua đất.', en: 'An example garden sketch with sunlit ground, a wind arrow and a trail of water.' },
+    caption: { vi: 'Đây là sơ đồ gợi ý. Đánh dấu thời điểm bạn thấy vệt nắng, hướng gió hay đường nước ở góc vườn của mình.', en: 'Use this example to mark when you observe sunlight, wind or a water path in your own garden.' },
+  },
 };
 
 export const articleFigures: Record<string, { ref: string; after: number }[]> = {
+  ...bookChapterFigures,
   'healing-as-coming-home': [{ ref: 'ill:returning-path', after: 2 }, { ref: 'album:beach-sitting', after: 4 }, { ref: 'ill:held-light', after: 6 }],
   'staying-with-strong-emotions': [{ ref: 'ill:moon-tide', after: 1 }, { ref: 'ill:breath-waves', after: 3 }, { ref: 'album:beach-sitting', after: 6 }],
   'gentle-boundaries': [{ ref: 'ill:soft-boundary', after: 2 }, { ref: 'album:three-greeting', after: 5 }, { ref: 'album:hands-together-garden', after: 7 }],
@@ -52,13 +80,21 @@ export const articleFigures: Record<string, { ref: string; after: number }[]> = 
   'sun-moon-rhythms': [{ ref: 'ill:sun-daily-light', after: 1 }, { ref: 'ill:moon-phase-cycle', after: 3 }, { ref: 'ill:earth-moon-tides', after: 4 }, { ref: 'ill:moon-mirror', after: 6 }, { ref: 'ill:monthly-wheel', after: 8 }],
 };
 
-export type ResolvedFigure = { src: string; width: number; height: number; alt: string; caption: string; credit: string; after: number };
+export type ResolvedFigure = { src: string; width: number; height: number; alt: string; caption: string; credit: string; source?: string; after: number };
 
 export function resolveFigure(ref: string, lang: Language): Omit<ResolvedFigure, 'after'> {
   const [kind, id] = ref.split(':');
   if (kind === 'album') {
     const photo = albumPhoto(id);
     return { src: albumPhotoSrc(photo), width: photo.width, height: photo.height, alt: photo.alt[lang], caption: photo.caption[lang], credit: lang === 'vi' ? 'Ảnh: Hương Thiền Nature' : 'Photo: Hương Thiền Nature' };
+  }
+  if (kind === 'pixabay' && Object.hasOwn(chapterPhotos, id)) {
+    const photo = chapterPhotos[id as keyof typeof chapterPhotos];
+    return {
+      src: '/media/pixabay-' + id + '.webp', width: photo.width, height: photo.height,
+      alt: photo.alt[lang], caption: photo.alt[lang], credit: lang === 'vi' ? 'Ảnh trên Pixabay' : 'Photo on Pixabay',
+      source: photo.source,
+    };
   }
   const art = illustrations[id];
   if (kind !== 'ill' || !art) throw new Error(`Unknown article figure: ${ref}`);

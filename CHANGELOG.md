@@ -1,3 +1,9 @@
+## 2.33.0 — Hoàn thiện năm sách Tản văn
+
+- Xuất bản 10 chương từng ghi Sắp viết và thêm một chương cho mỗi cuốn. Thư viện có 37 chương đọc được ở cả chế độ sách và Tản văn.
+- Mỗi chương mới có bản tiếng Việt từ 1.000 đến 2.200 chữ, bài thực hành và bản tiếng Anh rút gọn.
+- Thêm 15 bìa Pixabay có liên kết nguồn và 5 minh họa động song ngữ về các tình huống thực tập.
+
 ## 2.32.6 — Rút gọn trang Tarot
 
 - Gỡ mục “Bộ bài và những lần gặp gỡ” khỏi trang Tarot tiếng Việt và tiếng Anh.
