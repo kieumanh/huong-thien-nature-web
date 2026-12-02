@@ -1,3 +1,7 @@
+## 2.32.6 — Rút gọn trang Tarot
+
+- Gỡ mục “Bộ bài và những lần gặp gỡ” khỏi trang Tarot tiếng Việt và tiếng Anh.
+
 ## 2.32.5 — Cập nhật ảnh hai khóa thực hành
 
 - Gỡ dòng hỏi giá qua Zalo khỏi ảnh bìa Tần Số Vàng tiếng Việt và tiếng Anh.

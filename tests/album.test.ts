@@ -115,10 +115,8 @@ test('every photo strip on the site only uses photos that exist in the album', (
       strips.push(...ids);
     }
   }
-  assert.ok(strips.length >= 20, 'strips appear on the home, story, ecosystem, practice, catalogue and both landing pages');
-  for (const file of ['src/components/GoldenFrequency.astro', 'src/components/TarotGuidance.astro']) {
-    assert.ok(read(file).includes('<AlbumStrip'), `${file} includes a photo strip`);
-  }
+  assert.ok(strips.length >= 20, 'strips appear on the home, story, ecosystem, practice, catalogue and Golden Frequency pages');
+  assert.ok(read('src/components/GoldenFrequency.astro').includes('<AlbumStrip'), 'Golden Frequency includes a photo strip');
 });
 
 test('built pages render the gallery, the lightbox and working photo links', () => {

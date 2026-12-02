@@ -16,6 +16,12 @@ type Release = {
 
 export const releases: Release[] = [
   {
+    version: '2.32.6',
+    date: '2026-12-02',
+    vi: ['Rút gọn trang Tarot', 'Gỡ mục “Bộ bài và những lần gặp gỡ” khỏi trang Tarot.'],
+    en: ['Streamlined the tarot page', 'Removed the “Decks and meetings” section from the tarot page.'],
+  },
+  {
     version: '2.32.5',
     date: '2026-12-02',
     vi: ['Cập nhật ảnh hai khóa thực hành', 'Gỡ dòng hỏi giá khỏi ảnh bìa Tần Số Vàng và cập nhật ảnh Hương Thiền cầm bài ở phần Người đồng hành của khóa Tarot.'],
