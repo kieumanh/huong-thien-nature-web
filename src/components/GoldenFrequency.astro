@@ -184,6 +184,26 @@ const petals = [6, 5, 7, 4, 3, 8];
     </ol>
   </section>
 
+  <section class="gf-section" id="reaction-pattern" aria-labelledby="gf-pattern-title">
+    <div class="gf-head" data-gf-reveal>
+      <h2 id="gf-pattern-title">{copy.pattern.title}</h2>
+      <p class="gf-intro">{copy.pattern.intro}</p>
+    </div>
+    <div class="gf-card gf-pattern" data-gf-reveal>
+      <p class="gf-pattern-situation">{copy.pattern.situation}</p>
+      <dl class="gf-pattern-signals">
+        {frequencyTypes.map(type => <div data-frequency={type.id}>
+          <dt>{type[lang].short}</dt>
+          <dd>{copy.pattern.signs[type.id]}</dd>
+        </div>)}
+      </dl>
+      <div class="gf-pattern-response">
+        <p>{copy.pattern.response}</p>
+        <a class="gf-stage-link" href="#methods">{copy.pattern.link}</a>
+      </div>
+    </div>
+  </section>
+
   <details class="gf-extra" data-gf-extra>
     <summary>{copy.deeperPractice}</summary>
   <section class="gf-panel gf-section gf-frequencies" id="frequencies" aria-labelledby="gf-frequencies-title">
@@ -273,6 +293,10 @@ const petals = [6, 5, 7, 4, 3, 8];
       <ol role="list">
         {copy.methods.principles.map(([title, detail], index) => <li><span class="gf-medal" aria-hidden="true">{index + 1}</span><div><strong>{title}</strong><p>{detail}</p></div></li>)}
       </ol>
+      <div class="gf-practice-plan">
+        <strong>{copy.methods.planTitle}</strong>
+        <p>{copy.methods.plan}</p>
+      </div>
     </div>
   </section>
 
@@ -339,10 +363,12 @@ const petals = [6, 5, 7, 4, 3, 8];
       })}
     </ol>
     <p class="gf-week-note">{copy.weekly.trackerNote}</p>
-    <div class="gf-journal" data-gf-reveal>
-      <h3>{copy.weekly.journalTitle}</h3>
+    <section class="gf-journal" id="weekly-journal" aria-labelledby="gf-journal-title" data-gf-reveal>
+      <h3 id="gf-journal-title">{copy.weekly.journalTitle}</h3>
+      <p>{copy.weekly.journalIntro}</p>
       <ol role="list">{copy.weekly.journal.map(question => <li>{question}</li>)}</ol>
-    </div>
+      <p class="gf-journal-example">{copy.weekly.journalExample}</p>
+    </section>
   </section>
 
   <details class="gf-extra" data-gf-extra>
@@ -353,25 +379,29 @@ const petals = [6, 5, 7, 4, 3, 8];
       <h2 id="gf-scientists-title">{copy.scientists.title}</h2>
       <p class="gf-intro">{copy.scientists.intro}</p>
     </div>
-    <ul class="gf-scientists gf-rail" role="list" data-gf-rail="gf-scientists-title">
-      {frequencyScientists.map((person, index) => <li class="gf-card gf-scientist" data-frequency={person.frequency} data-gf-reveal>
-        <div class="gf-scientist-head">
-          <svg class="gf-glyph" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-            <path d={glyph(petals[index], 0)} />
-            <path d={glyph(petals[index], Math.PI / petals[index])} />
-            <text x="50" y="51" text-anchor="middle" dominant-baseline="middle">{person.initials}</text>
-          </svg>
-          <div>
-            <h3>{person.name}</h3>
+    <ul class="gf-scientists" role="list">
+      {frequencyScientists.map((person, index) => <li class="gf-scientist" data-frequency={person.frequency} data-gf-reveal>
+        <details class="gf-disclosure">
+          <summary>
+            <h3 class="gf-scientist-heading">
+              <span>{person.name}</span>
+              <span class="gf-chip gf-chip--frequency">{frequencyOf[person.frequency]}</span>
+            </h3>
+          </summary>
+          <div class="gf-scientist-head">
+            <svg class="gf-glyph" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+              <path d={glyph(petals[index], 0)} />
+              <path d={glyph(petals[index], Math.PI / petals[index])} />
+              <text x="50" y="51" text-anchor="middle" dominant-baseline="middle">{person.initials}</text>
+            </svg>
             <p class="gf-scientist-role">{person[lang].role}</p>
-            <p class="gf-chip gf-chip--frequency">{frequencyOf[person.frequency]}</p>
           </div>
-        </div>
-        <blockquote class="gf-scientist-idea"><p>{person[lang].idea}</p><footer>{copy.scientists.ideaLabel}</footer></blockquote>
-        <h4>{copy.scientists.lifeLabel}</h4>
-        <p>{person[lang].life}</p>
-        <p class="gf-scientist-lesson"><strong>{copy.scientists.lessonLabel}</strong>{person[lang].lesson}</p>
-        <a class="gf-source" href={person.source}>{copy.scientists.sourceLabel}: {person.sourceLabel}</a>
+          <blockquote class="gf-scientist-idea"><p>{person[lang].idea}</p><footer>{copy.scientists.ideaLabel}</footer></blockquote>
+          <h4>{copy.scientists.lifeLabel}</h4>
+          <p>{person[lang].life}</p>
+          <p class="gf-scientist-lesson"><strong>{copy.scientists.lessonLabel}</strong>{person[lang].lesson}</p>
+          <a class="gf-source" href={person.source}>{copy.scientists.sourceLabel} · {person.sourceLabel}</a>
+        </details>
       </li>)}
     </ul>
     <aside class="gf-honest" aria-labelledby="gf-honest-title" data-gf-reveal>

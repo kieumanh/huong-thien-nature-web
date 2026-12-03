@@ -243,11 +243,11 @@ export const selfCheckDomains: ({ id: string; frequency: FrequencyId } & Localiz
 export const weeklyPlan: ({ frequency: FrequencyId } & Localized<[day: string, title: string, detail: string]>)[] = [
   { frequency: 'body', vi: ['Thứ Hai', 'Thở cộng hưởng', 'Năm phút buổi sáng và năm phút trước khi ngủ, khoảng 6 hơi mỗi phút.'], en: ['Monday', 'Resonance breathing', 'Five minutes in the morning and five before bed, about six breaths a minute.'] },
   { frequency: 'emotion', vi: ['Thứ Ba', 'Gọi tên cảm xúc', 'Ba lần trong ngày, gọi tên cảm xúc bằng một từ cụ thể và ghi lại một dòng.'], en: ['Tuesday', 'Name the feeling', 'Three times today, name your feeling with a precise word and write one line.'] },
-  { frequency: 'mind', vi: ['Thứ Tư', 'Viết câu chuyện mới', 'Đổi một câu “mình không thể” thành “mình chưa…, và bước tiếp theo là…”.'], en: ['Wednesday', 'Rewrite the story', 'Turn one “I can’t” into “I can’t yet, and my next step is…”.'] },
+  { frequency: 'mind', vi: ['Thứ Tư', 'Xem lại một cách hiểu', 'Ghi điều đã xảy ra, cách mình hiểu chuyện ấy và một câu hỏi giúp kiểm tra lại.'], en: ['Wednesday', 'Check an interpretation', 'Write down what happened, how you read it and one question that could help you check your interpretation.'] },
   { frequency: 'emotion', vi: ['Thứ Năm', 'Kết nối từ bi', 'Thiền từ bi 10 phút và gửi một lời cảm ơn thật cụ thể đến một người.'], en: ['Thursday', 'Kindness in action', 'Ten minutes of loving-kindness meditation, then a specific thank-you to one person.'] },
   { frequency: 'action', vi: ['Thứ Sáu', 'Khối tập trung vàng', '45 phút cho việc quan trọng nhất, điện thoại để xa. Ghi lại điều học được.'], en: ['Friday', 'A golden focus block', 'Forty-five minutes on your most important task with the phone out of reach. Note what you learned.'] },
   { frequency: 'body', vi: ['Thứ Bảy', 'Đủ đầy và thiên nhiên', 'Xem lại chi tiêu trong tuần cùng cảm xúc đi kèm; dành 30 phút ngoài thiên nhiên.'], en: ['Saturday', 'Enough, and nature', 'Review the week’s spending and the feelings behind it; spend thirty minutes outdoors.'] },
-  { frequency: 'awareness', vi: ['Chủ Nhật', 'Ngồi yên và định vị', 'Ngồi yên 15 phút, làm lại bản đồ tần số và chọn một trọng tâm cho tuần tới.'], en: ['Sunday', 'Sit and take your bearings', 'Sit quietly for fifteen minutes, redo your frequency map and choose one focus for next week.'] },
+  { frequency: 'awareness', vi: ['Chủ Nhật', 'Ngồi yên và định vị', 'Ngồi yên 15 phút, đọc lại nhật ký và làm lại bản đồ. Chọn một việc bạn muốn tiếp tục thử vào tuần tới.'], en: ['Sunday', 'Sit and take your bearings', 'Sit quietly for fifteen minutes, revisit your journal and retake the self-check. Choose one thing to keep trying next week.'] },
 ];
 
 export const frequencyScientists: ({
@@ -374,7 +374,7 @@ export const frequencyLanding = {
     scheduleNote: 'Khai giảng hằng tháng. Để lại lời nhắn để nhận ngày gần nhất và cách học phù hợp với bạn.',
     deeperPractice: 'Đọc thêm về tần số và cách thực tập',
     openSelfCheck: 'Mở bài tự quan sát',
-    deeperSources: 'Đọc thêm về các nhà khoa học và nguồn tham khảo',
+    deeperSources: 'Mở mục tác giả và nguồn tham khảo',
     outline: 'Xem lộ trình 6 chặng',
     reassure: ['Không cần biết thiền trước', '10–20 phút thực hành mỗi ngày', 'Ứng dụng ngay vào đời sống'],
     facts: [['2 tháng · 1 buổi mỗi tuần', 'Thời gian'], ['2 giờ mỗi buổi', 'Buổi học'], ['Trực tiếp hoặc online', 'Hình thức']],
@@ -408,7 +408,7 @@ export const frequencyLanding = {
       help: 'Chưa quen học online? Cứ nhắn cho chúng tôi để được hướng dẫn.',
     },
     navigation: 'Nội dung khóa thực hành',
-    links: [['info', 'Thông tin khóa học'], ['value', 'Giá trị nhận được'], ['curriculum', 'Lộ trình 6 chặng'], ['self-check', 'Tự định vị tần số'], ['scientists', 'Nhà khoa học'], ['support', 'Hỗ trợ sau khóa'], ['faq', 'Hỏi đáp'], ['quote', 'Đăng ký']],
+    links: [['info', 'Thông tin khóa học'], ['value', 'Giá trị nhận được'], ['curriculum', 'Lộ trình 6 chặng'], ['self-check', 'Tự định vị tần số'], ['scientists', 'Tác giả và nguồn'], ['support', 'Hỗ trợ sau khóa'], ['faq', 'Hỏi đáp'], ['quote', 'Đăng ký']],
     valueTitle: 'Bạn mang về điều gì sau khóa học?',
     valueIntro: 'Không phải thêm một lý thuyết để nhớ, mà là những thay đổi bạn cảm nhận được trong cách sống mỗi ngày.',
     values: [
@@ -478,6 +478,20 @@ export const frequencyLanding = {
         ['Tài chính và chất lượng sống', 'Từ thiếu thốn sang đủ đầy', 'Chi tiêu để xoa dịu cảm xúc, lo âu về tiền thường trực.', 'Dùng tiền và thời gian cho sức khỏe, học hỏi và điều có ý nghĩa.', 'Chờ 24 giờ trước mỗi khoản mua theo cảm hứng và ghi lại cảm xúc lúc muốn mua.'],
       ],
     },
+    pattern: {
+      title: 'Khi mình nhận ra một phản ứng quen',
+      intro: 'Hãy hình dung “ma trận nhận thức” là vòng lặp giữa điều mình chú ý, cách mình hiểu và việc mình làm. Một lời góp ý ngắn có thể cho mình thấy cả năm dạng tần số trong cùng một khoảnh khắc.',
+      situation: 'Một đồng nghiệp nhắn “Phần này cần sửa.” Tay mình đã đặt lên bàn phím để giải thích ngay.',
+      signs: {
+        body: 'Vai gồng, hơi thở nông.',
+        emotion: 'Lo mình bị đánh giá.',
+        mind: 'Ý nghĩ bật lên là “Chắc họ thấy mình làm kém.”',
+        action: 'Mình bắt đầu gõ lời giải thích.',
+        awareness: 'Mình nhận ra điều đang diễn ra khi vẫn còn có thể chọn cách trả lời.',
+      },
+      response: 'Đọc lại lời nhắn, mình thấy đồng nghiệp đang đề nghị sửa. Mình dừng một nhịp rồi hỏi “Bạn muốn mình chỉnh điểm nào trước?” Câu trả lời cho mình thêm thông tin để chọn bước tiếp theo.',
+      link: 'Xem cách nâng, giữ và cải thiện',
+    },
     methods: {
       eyebrow: 'Chặng 3 · Thực hành',
       title: 'Làm sao để nâng, giữ và cải thiện tần số?',
@@ -486,7 +500,7 @@ export const frequencyLanding = {
         ['Nâng', 'Trong khoảnh khắc · 3–5 phút', [
           ['Thở cộng hưởng', 'Hít vào khoảng 5 giây, thở ra khoảng 5 giây, giữ nhịp chừng 6 hơi mỗi phút.'],
           ['Gọi tên và chạm', 'Đặt tay lên ngực, gọi tên cảm xúc bằng một từ thật cụ thể.'],
-          ['Đổi khung câu nói', 'Đổi “mình phải” thành “mình chọn” và nhận xem điều gì thay đổi.'],
+          ['Xem lại cách mình hiểu', 'Ghi điều vừa xảy ra và cách bạn đang hiểu. Chọn một câu hỏi để kiểm tra cách hiểu ấy.'],
         ]],
         ['Giữ', 'Mỗi ngày · 10–20 phút', [
           ['Nghi thức buổi sáng', 'Vài phút thở chậm và một ý định cho ngày mới, trước khi mở điện thoại.'],
@@ -494,7 +508,7 @@ export const frequencyLanding = {
           ['Thiền từ bi 10 phút', 'Gửi lời chúc bình an đến mình, người thân, người khó chịu và mọi người.'],
         ]],
         ['Cải thiện', 'Mỗi tuần · 30 phút', [
-          ['Nhật ký tần số', 'Mỗi tối ba câu hỏi: điều gì nâng mình lên, điều gì kéo xuống, ngày mai chọn gì.'],
+          ['Nhật ký tần số', 'Dùng ba câu hỏi ở phần bài tập tuần để nhìn lại một tình huống bạn đã thử đáp lại theo cách khác.'],
           ['Đo lại bản đồ', 'Làm lại bài tự định vị sáu lĩnh vực và so với tuần trước.'],
           ['Một thử nghiệm nhỏ', 'Chọn một thay đổi duy nhất cho tuần tới và quan sát.'],
         ]],
@@ -505,6 +519,8 @@ export const frequencyLanding = {
         ['Quan sát, không phán xét', 'Nhận ra mình đang co lại đã là bước đầu của trở về.'],
         ['Ý định đi cùng hành động', 'Tần số chỉ thật sự đổi khi đi vào việc làm cụ thể.'],
       ],
+      planTitle: 'Một câu để tự nhắc',
+      plan: 'Nếu thấy vai gồng khi đọc lời góp ý, mình sẽ dừng một nhịp, đọc lại lời nhắn rồi hỏi một điểm cụ thể.',
     },
     selfCheck: {
       eyebrow: 'Chặng 4 · Định vị',
@@ -520,6 +536,9 @@ export const frequencyLanding = {
       send: 'Gửi bản đồ kèm lời nhắn đăng ký',
       noScript: 'Bật JavaScript để xem bản đồ tự động. Bạn vẫn có thể đọc các mô tả và tự ghi lại mức của mình.',
       disclaimer: 'Đây là công cụ tự quan sát, không phải trắc nghiệm tâm lý chuẩn hóa hay chẩn đoán. Kết quả là bức ảnh của hôm nay, không phải nhãn dán cho con người bạn.',
+      afterMapTitle: 'Chọn một việc để quan sát trong tuần',
+      afterMap: 'Chọn một lĩnh vực trên bản đồ và ghi lại một tình huống thường lặp. Chẳng hạn, ở mục Mối quan hệ, bạn nhận ra mình vội giải thích mỗi khi được góp ý.',
+      afterMapLink: 'Xem ba câu hỏi trong nhật ký',
       levels: ['Co lại', 'Dao động', 'Ổn định', 'Lan tỏa'],
       results: [
         ['Đang co lại', 'Năng lượng của bạn đang dành nhiều cho việc chống đỡ. Hãy bắt đầu từ nền tảng: thân, giấc ngủ và những bài thở ngắn.'],
@@ -553,12 +572,14 @@ export const frequencyLanding = {
       progress: 'ngày đã thực hành',
       reset: 'Bắt đầu tuần mới',
       journalTitle: 'Nhật ký tần số mỗi tối',
-      journal: ['Hôm nay điều gì nâng mình lên?', 'Điều gì kéo mình xuống, và mình đã trở về bằng cách nào?', 'Ngày mai mình chọn một việc nhỏ nào?'],
+      journalIntro: 'Khi gặp lại tình huống đã chọn, dành vài dòng ghi vào sổ tay hoặc ứng dụng ghi chú.',
+      journal: ['Mình nhận ra phản ứng lúc nào?', 'Mình đã thử cách nào?', 'Sau đó mình biết thêm điều gì?'],
+      journalExample: 'Hôm trước mình nhận ra sau khi gửi tin nhắn. Hôm nay mình nhận ra khi đang gõ và có thời gian sửa câu trả lời. Nhận ra sớm hơn cũng là một dấu hiệu tiến bộ.',
     },
     scientists: {
       eyebrow: 'Khoa học và đời sống',
-      title: 'Những nhà khoa học đã sống cùng tư duy này',
-      intro: 'Họ không dùng chữ “tần số cao”, nhưng đã nghiên cứu và sống với cùng một ý tưởng: trạng thái bên trong có thể rèn luyện, và nó thay đổi cách ta sống, làm việc và yêu thương.',
+      title: 'Tác giả và tài liệu tham khảo',
+      intro: 'Sáu góc nhìn về chú ý, cảm xúc, cách học và ý nghĩa sống. Mở từng mục để xem cách liên hệ với bài thực hành và đọc nguồn.',
       ideaLabel: 'Ý tưởng cốt lõi',
       lifeLabel: 'Áp dụng vào đời sống',
       lessonLabel: 'Gợi ý cho bạn',
@@ -631,7 +652,7 @@ export const frequencyLanding = {
     scheduleNote: 'Classes start monthly. Send a note to get the next date and the format that suits you.',
     deeperPractice: 'Read more about frequency and how to practise',
     openSelfCheck: 'Open the self-reflection exercise',
-    deeperSources: 'Read more about the scientists and sources',
+    deeperSources: 'Open authors and sources',
     outline: 'See the six stages',
     reassure: ['No meditation experience needed', '10–20 minutes of practice a day', 'Apply it to daily life straight away'],
     facts: [['2 months · weekly', 'Duration'], ['2 hours a session', 'Sessions'], ['In person or online', 'Format']],
@@ -665,7 +686,7 @@ export const frequencyLanding = {
       help: 'New to online classes? Just message us and we will guide you.',
     },
     navigation: 'Course contents',
-    links: [['info', 'Course information'], ['value', 'What you gain'], ['curriculum', 'Six stages'], ['self-check', 'Find your frequency'], ['scientists', 'Scientists'], ['support', 'After the course'], ['faq', 'Questions'], ['quote', 'Enrol']],
+    links: [['info', 'Course information'], ['value', 'What you gain'], ['curriculum', 'Six stages'], ['self-check', 'Find your frequency'], ['scientists', 'Authors and sources'], ['support', 'After the course'], ['faq', 'Questions'], ['quote', 'Enrol']],
     valueTitle: 'What will you take home?',
     valueIntro: 'Not one more theory to remember, but changes you can feel in the way you live each day.',
     values: [
@@ -735,6 +756,20 @@ export const frequencyLanding = {
         ['Finances and quality of life', 'From lack to enough', 'Spending to soothe feelings, with constant money worries.', 'Using money and time for health, learning and what matters.', 'Wait 24 hours before any impulse purchase and note the feeling behind the urge.'],
       ],
     },
+    pattern: {
+      title: 'When you notice a familiar reaction',
+      intro: 'Think of the “matrix” as a loop between what you notice, how you read it and what you do. A short piece of feedback can bring all five kinds of frequency into view.',
+      situation: 'A colleague messages me, “This part needs revising.” My hands are already on the keyboard, ready to explain myself.',
+      signs: {
+        body: 'My shoulders tighten and my breath becomes shallow.',
+        emotion: 'I worry that I am being judged.',
+        mind: 'The thought that comes up is “They must think I am bad at this.”',
+        action: 'I start typing an explanation.',
+        awareness: 'I see the reaction unfolding while I can still choose how to reply.',
+      },
+      response: 'Reading the message again, I see a request to revise something. I pause and ask, “Which part would you like me to work on first?” Their answer gives me more information for my next step.',
+      link: 'See how to raise, sustain and improve',
+    },
     methods: {
       eyebrow: 'Stage 3 · Practice',
       title: 'How do you raise, sustain and improve your frequency?',
@@ -743,7 +778,7 @@ export const frequencyLanding = {
         ['Raise', 'In the moment · 3–5 minutes', [
           ['Resonance breathing', 'Breathe in for about five seconds and out for about five, around six breaths a minute.'],
           ['Name it and touch', 'Place a hand on your chest and name the feeling with one precise word.'],
-          ['Reframe the sentence', 'Change “I have to” into “I choose to” and notice what shifts.'],
+          ['Check how you read it', 'Write down what happened and how you read it. Choose one question that could help you check your interpretation.'],
         ]],
         ['Sustain', 'Every day · 10–20 minutes', [
           ['A morning ritual', 'A few minutes of slow breathing and one intention for the day, before you open your phone.'],
@@ -751,7 +786,7 @@ export const frequencyLanding = {
           ['Ten minutes of loving-kindness', 'Wish peace to yourself, a loved one, someone difficult and everyone.'],
         ]],
         ['Improve', 'Every week · 30 minutes', [
-          ['A frequency journal', 'Three evening questions: what lifted me, what pulled me down, what will I choose tomorrow.'],
+          ['A frequency journal', 'Use the three questions in the weekly plan to revisit a situation you tried responding to differently.'],
           ['Redo your map', 'Retake the six-area self-check and compare it with last week.'],
           ['One small experiment', 'Choose a single change for next week and observe.'],
         ]],
@@ -762,6 +797,8 @@ export const frequencyLanding = {
         ['Observe without judging', 'Noticing that you have contracted is already the first step back.'],
         ['Intention with action', 'Your frequency truly changes only when it reaches what you do.'],
       ],
+      planTitle: 'A reminder for next time',
+      plan: 'If my shoulders tighten when I read feedback, I’ll pause, reread the message and ask about one specific point.',
     },
     selfCheck: {
       eyebrow: 'Stage 4 · Locate',
@@ -777,6 +814,9 @@ export const frequencyLanding = {
       send: 'Send my map with an enrolment message',
       noScript: 'Turn on JavaScript to see your map drawn automatically. You can still read the descriptions and note your levels yourself.',
       disclaimer: 'This is a self-observation tool, not a standardised psychological test or a diagnosis. It is a snapshot of today, not a label for who you are.',
+      afterMapTitle: 'Choose one situation to notice this week',
+      afterMap: 'Pick an area on your map and write down a situation that comes up often. For instance, under Relationships, you might notice that you rush to explain yourself whenever you get feedback.',
+      afterMapLink: 'See the three journal questions',
       levels: ['Contracted', 'Fluctuating', 'Steady', 'Radiant'],
       results: [
         ['Contracted for now', 'Much of your energy is going into coping. Start with the foundations: your body, your sleep and short breathing practices.'],
@@ -810,12 +850,14 @@ export const frequencyLanding = {
       progress: 'days practised',
       reset: 'Start a new week',
       journalTitle: 'An evening frequency journal',
-      journal: ['What lifted me today?', 'What pulled me down, and how did I come back?', 'What one small thing will I choose tomorrow?'],
+      journalIntro: 'When your chosen situation comes up again, use your notebook or a notes app to write a few lines.',
+      journal: ['When did I notice my reaction?', 'What did I try?', 'What did I learn afterwards?'],
+      journalExample: 'The other day I noticed after sending the message. Today I noticed while typing and had time to edit my reply. Seeing the reaction earlier is a sign of progress.',
     },
     scientists: {
       eyebrow: 'Science and life',
-      title: 'Scientists who lived by this way of thinking',
-      intro: 'They don’t use the words “high frequency”, yet they studied and lived the same idea: inner states can be trained, and they change how we live, work and love.',
+      title: 'Authors and references',
+      intro: 'Six perspectives on attention, feelings, learning and meaning. Open each profile for connections to the practice and a source to read.',
       ideaLabel: 'Core idea',
       lifeLabel: 'Put into practice',
       lessonLabel: 'For you',
@@ -887,4 +929,6 @@ export const frequencyReferences = [
   ['Fredrickson et al. (2008) · Open hearts build lives · Journal of Personality and Social Psychology', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3156028/'],
   ['A double-blind, randomised study of applied kinesiology as a diagnostic tool (2014) · Explore', 'https://pubmed.ncbi.nlm.nih.gov/24607076/'],
   ['NCCIH · 8 things to know about meditation and mindfulness', 'https://www.nccih.nih.gov/health/tips/8-things-to-know-about-meditation-and-mindfulness'],
+  ['NHS Every Mind Matters · Reframing unhelpful thoughts', 'https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/reframing-unhelpful-thoughts/'],
+  ['Gollwitzer & Sheeran (2006) · Implementation intentions and goal achievement', 'https://doi.org/10.1016/S0065-2601(06)38002-1'],
 ] as const;
