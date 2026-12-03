@@ -1,3 +1,10 @@
+## 2.34.0 — Kết nối kho và làm rõ đường đi đến liên hệ
+
+- Kết nối riêng đến danh mục kho đã công bố. Cửa hàng hiển thị rõ tình trạng tồn, danh mục trống và danh mục tham khảo khi mất đồng bộ.
+- Khôi phục Cloudflare Web Analytics và đo riêng lượt xem, lượt mở kênh, lời nhắn và xác nhận theo từng dịch vụ.
+- Làm rõ người hỗ trợ đặt lịch Tarot, thêm chủ đề liên hệ và đưa bước nhận lịch Tần Số Vàng lên đầu trang. Các phần đọc thêm mở được từ mục lục.
+- Thêm một bước thực hành sau mỗi cuốn sách. Tối ưu ba ảnh trên điện thoại.
+
 ## 2.33.1 — Nối mạch nội dung trang Tarot
 
 - Dẫn từ tình huống người đọc mang đến sang lộ trình 90 phút, vai trò của người hướng dẫn và cách quan sát lá bài.
@@ -244,4 +251,3 @@
 - **Giao diện theo lựa chọn:** cuối trang có ô chọn theo giờ / luôn sáng / luôn tối / theo hệ điều hành, lưu trong trình duyệt.
 - **Nội dung:** khối "Living Zen" trên Trang chủ (Thân – Tâm – Trí: gốc rễ trong đất, khoảng lặng trong tâm, ánh sáng trong trí) và phần đầy đủ trên trang Hệ sinh thái.
 - **Trang nội bộ** `/living-zen/` xem trước hệ thống thiết kế (noindex, ngoài menu và sitemap).
-

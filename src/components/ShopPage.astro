@@ -24,7 +24,7 @@ const faq = vi
 ---
 <BaseLayout lang={lang} title={`${title} | Hương Thiền Nature`} description={description} alternatePath={alternatePath} image={products[0].image}>
   <Header lang={lang} alternatePath={alternatePath} />
-  <main id="main-content" tabindex="-1" class="shop-page shop-hub">
+  <main id="main-content" tabindex="-1" class="shop-page shop-hub" data-enquiry-offer="shop">
     <section class="shop-intro shell" aria-labelledby="shop-title">
       <Breadcrumb {lang} current={title} />
       <span class="eyebrow">FARM & BOTANICALS · {vi ? 'CỬA HÀNG' : 'SHOP'}</span>
@@ -52,7 +52,7 @@ const faq = vi
       <h2 id="faq-title">{vi ? 'Câu hỏi thường gặp' : 'Frequently asked questions'}</h2>
       {faq.map(([q, a]) => <details class="zen-card"><summary>{q}</summary><p>{a}</p></details>)}
     </section>
-    <section class="shop-invitation shell"><div><span class="eyebrow">{vi ? 'CÙNG CHĂM CHÚT BỮA ĂN' : 'MAKE ROOM FOR A GOOD MEAL'}</span><h2>{vi ? 'Bạn đang tìm một món cụ thể?' : 'Looking for something specific?'}</h2><p>{vi ? 'Gửi lời nhắn để hỏi về sản phẩm, quy cách và giá chính thức.' : 'Send a message to ask about products, pack sizes and confirmed prices.'}</p></div><a class="button" href={contactPath(lang)}>{vi ? 'Liên hệ Hương Thiền' : 'Connect with Hương Thiền'} <Arrow /></a></section>
+    <section class="shop-invitation shell"><div><span class="eyebrow">{vi ? 'CÙNG CHĂM CHÚT BỮA ĂN' : 'MAKE ROOM FOR A GOOD MEAL'}</span><h2>{vi ? 'Bạn đang tìm một món cụ thể?' : 'Looking for something specific?'}</h2><p>{vi ? 'Gửi lời nhắn để hỏi về sản phẩm, quy cách và giá chính thức.' : 'Send a message to ask about products, pack sizes and confirmed prices.'}</p></div><a class="button" href={`${contactPath(lang)}?topic=shop#connect`}>{vi ? 'Liên hệ Hương Thiền' : 'Connect with Hương Thiền'} <Arrow /></a></section>
   </main>
   <Footer lang={lang} />
   <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: `https://huongthiennature.com${shopPath(lang)}`, hasPart: shopThemes.map(theme => ({ '@type': 'CollectionPage', name: theme.name[lang], url: `https://huongthiennature.com${themePath(lang, theme)}` })) }).replace(/</g, '\\u003c')} />

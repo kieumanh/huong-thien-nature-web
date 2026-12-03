@@ -16,6 +16,12 @@ type Release = {
 
 export const releases: Release[] = [
   {
+    version: '2.34.0',
+    date: '2026-12-03',
+    vi: ['Kết nối kho và làm rõ đường đi đến liên hệ', 'Cửa hàng đọc danh mục kho đã công bố. Website đo riêng các bước liên hệ, làm rõ cách đặt lịch Tarot và nhận lịch Tần Số Vàng. Cuối mỗi sách có một bước thực hành hoặc đọc tiếp.'],
+    en: ['Stockroom connection and clearer enquiries', 'The shop reads the published catalogue. Enquiry stages are counted separately, tarot booking and course dates are easier to find, and each book ends with a next step.'],
+  },
+  {
     version: '2.33.1',
     date: '2026-12-03',
     vi: ['Nối mạch nội dung trang Tarot', 'Dẫn từ câu chuyện bạn mang đến sang lộ trình, vai trò người hướng dẫn và cách dùng lá bài. Phần AI gọn hơn, có ví dụ công việc và mẫu lời nhắn hỏi lịch.'],

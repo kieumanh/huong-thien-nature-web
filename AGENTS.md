@@ -23,7 +23,8 @@ Website song ngữ Việt/Anh của hệ sinh thái Hương Thiền Nature: thi�
 - Cloudflare **Worker + Static Assets** (`wrangler.worker.jsonc`, entry `src/worker.ts`). Worker chỉ xử lý `/api/*`:
   - `/api/contact`, `/api/contact-config`: form liên hệ (Resend + Turnstile, logic ở `functions/`).
   - `/api/article-comments`, `/api/comment-moderation`: bình luận và kiểm duyệt Tản văn (`src/comments/`, D1, Resend, Turnstile). Worker gửi lại thông báo đến hạn qua Cron Trigger.
-  - `/api/shop-feed`: proxy chỉ-đọc tới feed công khai của **Zen Flow Inventory** (`https://zen-flow-inventory.huongthiennature.com/api/shop-feed`, đổi được bằng biến tùy chọn `INVENTORY_FEED_URL`, https). Worker lọc theo danh sách trường cho phép (`src/data/shop-feed.ts`); nguồn lỗi → 503 và trang dùng danh mục dự phòng.
+  - `/api/shop-feed`: gọi kết nối chỉ đọc `INVENTORY_CATALOGUE` đến danh mục đã công bố của **Zen Flow Inventory**. Worker lọc các trường công khai (`src/data/shop-feed.ts`) và giữ định dạng `schema: 1`. Trang hiển thị riêng danh mục trống và lỗi đồng bộ. Biến `INVENTORY_FEED_URL` dành cho bản xem trước thiếu binding.
+  - `/api/enquiry-events` và `/api/confirm-enquiry`: ghi các bước liên hệ cho ba nhóm vào D1. Xác nhận lịch hoặc đơn qua liên kết ký trong thư đã gửi đến nhóm hỗ trợ.
   - Mọi phản hồi `/api/*` đều có CSP `default-src 'none'`, nosniff, no-referrer (`hardenApi` trong `src/worker.ts`).
 - `wrangler.jsonc` là cấu hình **Pages demo**, KHÔNG dùng để deploy production.
 - `blog-studio/` là Zen Studio CMS (Worker riêng, nhiều file phiên bản). Không thuộc build của website; chỉ sửa khi được yêu cầu.

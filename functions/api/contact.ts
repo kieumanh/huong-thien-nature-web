@@ -1,8 +1,10 @@
 import { configured, emailMessage, json, readBody, validatePayload, verifyTurnstile, type ContactEnv } from '../_lib/contact.ts';
+import { isEnquiryOffer } from '../../src/data/enquiry-progress.ts';
+import { confirmationLink, recordAccepted, type EnquiryProgress } from '../../src/enquiry-progress.ts';
 
-type Context = { request: Request; env: ContactEnv };
+type Context = { request: Request; env: ContactEnv; progress?: EnquiryProgress };
 
-export async function onRequest({ request, env }: Context) {
+export async function onRequest({ request, env, progress }: Context) {
   if (request.method !== 'POST') return json({ ok: false, code: 'method_not_allowed' }, 405, { Allow: 'POST' });
   const origin = new URL(request.url).origin;
   if (request.headers.get('origin') !== origin || request.headers.get('sec-fetch-site') === 'cross-site') {
@@ -33,6 +35,14 @@ export async function onRequest({ request, env }: Context) {
     const verification = await verifyTurnstile(request, env.TURNSTILE_SECRET_KEY!, payload.turnstileToken, 'contact');
     if (verification === 'unavailable') return json({ ok: false, code: 'unavailable' }, 503);
     if (verification !== 'verified') return json({ ok: false, code: 'verification_failed' }, 400);
+    const message = emailMessage(payload, env);
+    const offer = isEnquiryOffer(payload.interest) ? payload.interest : null;
+    if (offer && progress?.db && progress.secret) {
+      try {
+        const link = await confirmationLink(new URL(request.url), payload.requestId, payload.language, progress.secret);
+        message.text += `\n\nGhi nhận khi đã chốt lịch hoặc đơn / Record a confirmed booking or order:\n${link}`;
+      } catch { console.warn('Enquiry confirmation link unavailable'); }
+    }
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -40,13 +50,17 @@ export async function onRequest({ request, env }: Context) {
         'Content-Type': 'application/json',
         'Idempotency-Key': `contact/${payload.requestId}`,
       },
-      body: JSON.stringify(emailMessage(payload, env)),
+      body: JSON.stringify(message),
       signal: AbortSignal.timeout(10_000),
     });
     if (response.status === 429) return json({ ok: false, code: 'busy' }, 429, { 'Retry-After': '30' });
     if (!response.ok) return json({ ok: false, code: 'send_failed' }, 502);
     const receipt = await response.json() as { id?: unknown };
     if (typeof receipt.id !== 'string' || !receipt.id) return json({ ok: false, code: 'send_failed' }, 502);
+    if (offer && progress?.db) {
+      try { await recordAccepted(progress.db, payload.requestId, offer); }
+      catch { console.warn('Enquiry count unavailable'); }
+    }
     return json({ ok: true });
   } catch {
     // Do not log personal data, tokens, provider bodies or configuration values.

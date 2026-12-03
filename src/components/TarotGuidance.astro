@@ -22,7 +22,7 @@ const priceLabel = tarotPriceLabel(lang);
 const priced = priceLabel !== tarotPriceLabel(lang, { price: null });
 const cardSource = 'https://commons.wikimedia.org/wiki/File:RWS_Tarot_01_Magician.jpg';
 ---
-<main class="shell guidance" id="main-content" tabindex="-1">
+<main class="shell guidance" id="main-content" tabindex="-1" data-enquiry-offer="tarot">
   <Breadcrumb {lang} current={tarotCourse[lang].title} parent={{ label: journeyPages.guidance[lang].title, href: journeyPath(lang, 'guidance') }} />
 
   <header class="guidance-hero">
@@ -40,6 +40,7 @@ const cardSource = 'https://commons.wikimedia.org/wiki/File:RWS_Tarot_01_Magicia
       <dl class="guidance-facts">
         {[...copy.facts, [priceLabel, copy.priceLabel]].map(([value, label]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
+      <p class="guidance-price-note">{copy.bookingHint}</p>
       {!priced && <p class="guidance-price-note">{copy.priceNote}</p>}
     </div>
     <figure class="guidance-art" data-guidance-reveal>
@@ -195,7 +196,7 @@ const cardSource = 'https://commons.wikimedia.org/wiki/File:RWS_Tarot_01_Magicia
   </section>
 </main>
 
-<aside class="guidance-sticky" data-guidance-sticky hidden aria-label={copy.stickyLabel}>
+<aside class="guidance-sticky" data-guidance-sticky data-enquiry-offer="tarot" hidden aria-label={copy.stickyLabel}>
   <p><strong>{copy.stickyLabel}</strong><span>{copy.priceLabel}: {priceLabel}</span></p>
   <a class="button guidance-button" href={supportZaloUrl}>{copy.stickyAction}</a>
 </aside>

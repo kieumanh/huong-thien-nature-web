@@ -79,7 +79,23 @@ npm run dev:worker
 
 ## Shop feed (Zen Flow Inventory)
 
-`/api/shop-feed` proxies `https://zen-flow-inventory.huongthiennature.com/api/shop-feed` (read-only, published items only, cached 60 s). Override with the optional text variable `INVENTORY_FEED_URL` (https only). If the source is down the Worker answers 503 and the shop pages show their static fallback. `INVENTORY_SITE_TOKEN` and the old `/api/shop-stock` route no longer exist and can be deleted from Worker settings.
+`/api/shop-feed` calls the `Catalogue` entrypoint of the private `htn-catalogue-bridge` Worker via `INVENTORY_CATALOGUE`. Its source lives under `cloudflare/` on the `integration/read-only-catalogue` branch of Zen Flow Inventory. It reads only the owner-published catalogue through the existing stock rules. Production requires this Worker before releasing the website. Standalone previews without the binding may set `INVENTORY_FEED_URL` to an HTTPS feed.
+
+The normalized response includes `schema: 1` and is cached for 60 seconds. An empty published catalogue stays distinct from a 503. In either case, any reference products are shown with stock unconfirmed.
+
+## Đo hành trình liên hệ
+
+Áp dụng `0002_enquiry_events.sql` trong cùng D1 với bình luận trước khi phát hành bản dùng bảng mới. Các bước `view`, `channel`, `accepted` và `confirmed` được đếm riêng cho Tarot, Tần Số Vàng và cửa hàng. Bảng sự kiện chỉ lưu mã sự kiện, thời gian, nhóm và kênh.
+
+Lượt mở Zalo chỉ ghi nhận việc chọn kênh. Lời nhắn qua biểu mẫu được tính khi dịch vụ email tiếp nhận. Thư liên hệ có liên kết ký riêng để người nhận ghi nhận lịch hoặc đơn sau khi đã thống nhất với khách. Mở liên kết hiển thị trang xác nhận. Bấm nút trên trang mới ghi sự kiện. Lượt chốt trực tiếp ngoài website cần đối soát từ kênh liên hệ.
+
+```sql
+SELECT offer, step, channel, COUNT(*) AS total
+FROM enquiry_events
+WHERE occurred_at >= ?
+GROUP BY offer, step, channel
+ORDER BY offer, step, channel;
+```
 
 ## Bình luận Tản văn
 

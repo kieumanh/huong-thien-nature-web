@@ -25,7 +25,7 @@ const image = fallback[0]?.image;
 ---
 <BaseLayout lang={lang} title={title} description={`${theme.tagline[lang]}. ${theme.lead[lang]}`} alternatePath={alternatePath} image={image}>
   <Header lang={lang} alternatePath={alternatePath} />
-  <main id="main-content" tabindex="-1" class={`shop-page shop-theme shop-theme--${theme.accent}`}>
+  <main id="main-content" tabindex="-1" class={`shop-page shop-theme shop-theme--${theme.accent}`} data-enquiry-offer="shop">
     <section class="shop-intro shop-theme-hero shell" aria-labelledby="shop-title">
       <Breadcrumb {lang} current={theme.name[lang]} parent={{ label: shopLabel, href: shopPath(lang) }} />
       <span class="eyebrow">{shopLabel.toUpperCase()} · <span data-shop-season-label>{vi ? 'KHÔNG GIAN' : 'SPACE'}</span></span>
@@ -81,7 +81,7 @@ const image = fallback[0]?.image;
     {themeId === 'thuc-pham-sach' && <div class="shell"><AlbumStrip {lang} id="food-moments" balanced photos={['pot-on-wood-fire', 'toddler-papaya', 'toddler-squat', 'selfie-papaya']}
       title={vi ? 'Bữa ăn bắt đầu từ đất và lửa bếp' : 'Meals begin with soil and a kitchen fire'}
       intro={vi ? 'Vài hình ảnh đời thường từ vườn và bếp nhà.' : 'A few everyday pictures from the garden and the home kitchen.'} /></div>}
-    <section class="shop-invitation shell"><div><span class="eyebrow">{vi ? 'CÙNG CHĂM CHÚT BỮA ĂN' : 'ORDERING'}</span><h2>{vi ? 'Bạn muốn đặt hoặc hỏi thêm?' : 'Want to order or ask more?'}</h2><p>{vi ? 'Gửi lời nhắn, chúng tôi xác nhận giá, tình trạng hàng và cách thanh toán trước khi bạn chuyển khoản.' : 'Send a message. We confirm price, availability and payment details before you transfer anything.'}</p></div><a class="button" href={contactPath(lang)}>{vi ? 'Liên hệ Hương Thiền' : 'Connect with Hương Thiền'} <Arrow /></a></section>
+    <section class="shop-invitation shell"><div><span class="eyebrow">{vi ? 'CÙNG CHĂM CHÚT BỮA ĂN' : 'ORDERING'}</span><h2>{vi ? 'Bạn muốn đặt hoặc hỏi thêm?' : 'Want to order or ask more?'}</h2><p>{vi ? 'Gửi lời nhắn, chúng tôi xác nhận giá, tình trạng hàng và cách thanh toán trước khi bạn chuyển khoản.' : 'Send a message. We confirm price, availability and payment details before you transfer anything.'}</p></div><a class="button" href={`${contactPath(lang)}?topic=shop#connect`}>{vi ? 'Liên hệ Hương Thiền' : 'Connect with Hương Thiền'} <Arrow /></a></section>
   </main>
   <Footer lang={lang} />
   <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: theme.name[lang], description: theme.lead[lang], url: `https://huongthiennature.com${themePath(lang, theme)}`, ...(fallback.length ? { mainEntity: { '@type': 'ItemList', itemListElement: fallback.map((product, index) => ({ '@type': 'ListItem', position: index + 1, name: product.translations[lang].name, url: `https://huongthiennature.com${productPath(lang, product.slug)}` })) } } : {}) }).replace(/</g, '\\u003c')} />

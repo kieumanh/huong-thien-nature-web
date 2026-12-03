@@ -41,7 +41,7 @@ function card(product: FeedProduct, contact: string): HTMLElement {
   price.append(el('span', undefined, vi ? 'Giá' : 'Price'), el('strong', undefined, product.price === null ? (vi ? 'Liên hệ' : 'Contact us') : money.format(product.price)));
   const status = el('p', 'product-stock', statusText(product.status, lang));
   status.dataset.status = product.status;
-  const ask = el('a', 'quiet-link stock-inquiry', product.status === 'out' ? (vi ? 'Báo tôi khi có hàng' : 'Tell me when back') : (vi ? 'Hỏi mua' : 'Ask to buy'));
+  const ask = el('a', 'quiet-link stock-inquiry', product.status === 'out' ? (vi ? 'Hỏi khi nào có hàng' : 'Ask when it returns') : (vi ? 'Hỏi mua' : 'Ask to buy'));
   ask.href = `${contact}?item=${encodeURIComponent(product.name)}#connect`;
   ask.setAttribute('aria-label', `${ask.textContent} — ${product.name}`);
   bottom.append(price, status, ask);
@@ -85,7 +85,11 @@ function apply(feed: ShopFeed) {
   }
   const themeId = catalogue?.dataset.shopTheme;
   const items = themeId ? feed.products.filter(product => product.theme === themeId) : [];
-  if (items.length) showFeedProducts(items);
+  if (items.length) {
+    showFeedProducts(items);
+    return true;
+  }
+  return false;
 }
 
 void (async () => {
@@ -95,10 +99,22 @@ void (async () => {
     const response = await fetch('/api/shop-feed', { signal: AbortSignal.timeout(5000), headers: { Accept: 'application/json' } });
     if (response.ok) feed = normalizeFeed(await response.json());
   } catch { /* keep the built-in catalogue */ }
-  if (feed) { apply(feed); return; }
-  const hasFallback = !!catalogue?.querySelector('[data-product-card]');
-  if (status && hasFallback) {
+  if (feed) {
+    const hasPublishedItems = apply(feed);
+    if (status && !hasPublishedItems && (catalogue || feed.products.length === 0)) {
+      status.dataset.state = 'empty';
+      status.textContent = vi ? 'Kho chưa công bố sản phẩm cho mục này. Bạn có thể hỏi về các món tham khảo bên dưới.' : 'The stockroom has yet to publish products here. You can enquire about items in the reference catalogue.';
+      if (!catalogue?.querySelector('[data-product-card]')) {
+        status.textContent = vi ? 'Kho chưa công bố sản phẩm cho mục này.' : 'The stockroom has yet to publish products here.';
+      }
+    }
+    return;
+  }
+  if (status) {
     status.dataset.state = 'unavailable';
-    status.textContent = vi ? 'Chưa kết nối được với kho. Danh mục dưới đây là bản tham khảo; hãy liên hệ để hỏi giá và tình trạng hàng.' : 'The stockroom is not reachable right now. The catalogue below is indicative; please contact us to confirm price and availability.';
+    const hasFallback = !!catalogue?.querySelector('[data-product-card]');
+    status.textContent = hasFallback
+      ? (vi ? 'Tạm thời chưa đồng bộ được với kho. Bạn có thể hỏi giá và tình trạng hàng của từng món tham khảo.' : 'Stockroom updates are temporarily unavailable. You can ask about the price and availability of each reference item.')
+      : (vi ? 'Tạm thời chưa đồng bộ được với kho. Gửi lời nhắn để hỏi tình trạng hàng.' : 'Stockroom updates are temporarily unavailable. Send a message to ask about availability.');
   }
 })();

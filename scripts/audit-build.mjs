@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { articles as articleEntries, articlePath, journalPath } from '../src/data/articles.ts';
 import { bookPath, booksPath, journalBooks } from '../src/data/journal-books.ts';
 import { moderationPage } from '../src/data/article-comments.ts';
+import { enquiryConfirmPage } from '../src/data/enquiry-progress.ts';
 import { products, productPath, shopPath } from '../src/data/products.ts';
 import { journeyPageKeys, journeyPath } from '../src/data/journey-pages.ts';
 import { courses, coursePath } from '../src/data/courses.ts';
@@ -25,11 +26,13 @@ async function collect(directory) {
 }
 await collect(dist);
 const libraryPageCount = journalBooks.length + 1;
-assert.equal(files.length, (articleEntries.length + journeyPageKeys.length + courses.length + libraryPageCount) * 2 + 15 + (products.length + 1 + shopThemes.length) * 2, 'Build must contain every public page and the comment moderation page');
+assert.equal(files.length, (articleEntries.length + journeyPageKeys.length + courses.length + libraryPageCount) * 2 + 16 + (products.length + 1 + shopThemes.length) * 2, 'Build must contain every public page and both maintenance pages');
 const sitemap = await readFile(join(dist, 'sitemap.xml'), 'utf8');
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 assert(!locations.includes(base + moderationPage), 'Comment moderation must stay out of the sitemap');
 assert((await readFile(join(dist, moderationPage, 'index.html'), 'utf8')).includes('name="robots" content="noindex, follow"'), 'The comment moderation page must opt out of indexing');
+assert(!locations.includes(base + enquiryConfirmPage), 'Enquiry confirmation must stay out of the sitemap');
+assert((await readFile(join(dist, enquiryConfirmPage, 'index.html'), 'utf8')).includes('name="robots" content="noindex, follow"'), 'Enquiry confirmation must opt out of indexing');
 assert.equal(new Set(locations).size, (articleEntries.length + products.length + shopThemes.length + journeyPageKeys.length + courses.length + libraryPageCount + 5) * 2, 'Sitemap must list all localized pages and products');
 for (const course of courses) {
   for (const lang of ['vi', 'en']) {

@@ -1,13 +1,13 @@
 export const contactCopy = {
   vi: {
     title: 'Gửi một lời nhắn', name: 'Tên của bạn', email: 'Địa chỉ email',
-    interest: 'Bạn muốn trao đổi về…', options: ['Chọn một mục', 'Thực tập thiền', 'Retreat', 'Khóa thực hành', 'Cộng đồng', 'Nội dung khác'],
+    interest: 'Bạn muốn trao đổi về…', options: ['Chọn một mục', 'Thực tập thiền', 'Retreat', 'Tarot 1:1', 'Tần Số Vàng', 'Hỏi mua sản phẩm', 'Khóa thực hành khác', 'Cộng đồng', 'Nội dung khác'],
     message: 'Lời nhắn của bạn', messageHint: 'Từ 10 đến 5.000 ký tự. Bạn có thể chia sẻ câu hỏi hoặc điều mình quan tâm.',
     consent: 'Tôi đồng ý để Hương Thiền Nature sử dụng thông tin trên để phản hồi lời nhắn này.',
     privacy: 'Tên, email và nội dung sẽ được chuyển qua dịch vụ email đến nhóm Hương Thiền Nature để phản hồi. Bạn không tự động đăng ký nhận bản tin. Vui lòng không gửi thông tin nhạy cảm.',
     send: 'Gửi lời nhắn', sending: 'Đang gửi…',
     loading: 'Đang chuẩn bị biểu mẫu…', ready: 'Bạn có thể gửi lời nhắn sau khi hoàn tất xác minh.',
-    success: 'Hương Thiền đã nhận được lời nhắn. Cảm ơn bạn đã dành thời gian viết cho chúng mình.',
+    success: 'Lời nhắn đã được gửi. Cảm ơn bạn đã dành thời gian viết cho chúng mình.',
     unavailable: 'Dịch vụ gửi lời nhắn hiện chưa sẵn sàng. Bạn có thể thử lại sau. Lời nhắn vẫn còn trên trang này.',
     verification_failed: 'Vui lòng hoàn tất xác minh lại rồi gửi lời nhắn.',
     invalid_data: 'Vui lòng kiểm tra tên, email, nội dung và ô đồng ý trước khi gửi.',
@@ -18,7 +18,7 @@ export const contactCopy = {
   },
   en: {
     title: 'Send a note', name: 'Your name', email: 'Email address',
-    interest: 'I would like to ask about…', options: ['Choose a topic', 'Meditation practice', 'Retreats', 'Practice courses', 'Community', 'Something else'],
+    interest: 'I would like to ask about…', options: ['Choose a topic', 'Meditation practice', 'Retreats', '1:1 tarot', 'The Golden Frequency', 'Product enquiry', 'Other practice courses', 'Community', 'Something else'],
     message: 'Your message', messageHint: '10 to 5,000 characters. Share a question or what you are interested in.',
     consent: 'I agree that Hương Thiền Nature may use these details to respond to this message.',
     privacy: 'Your name, email and message will be sent through an email service to the Hương Thiền Nature team to respond. This does not subscribe you to a newsletter. Please do not include sensitive information.',
@@ -35,4 +35,4 @@ export const contactCopy = {
   },
 } as const;
 
-export const contactInterests = ['meditation', 'retreat', 'courses', 'membership', 'other'] as const;
+export const contactInterests = ['meditation', 'retreat', 'tarot', 'golden-frequency', 'shop', 'courses', 'membership', 'other'] as const;

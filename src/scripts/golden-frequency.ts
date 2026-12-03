@@ -31,6 +31,7 @@ setupScale();
 setupWeek();
 setupCountdown();
 setupSticky();
+setupDeepLinks();
 setupRails();
 
 function setupSelfCheck() {
@@ -244,6 +245,20 @@ function setupSticky() {
 }
 
 // A sideways-scrolling card rail must be reachable by keyboard when it has nothing focusable inside.
+function setupDeepLinks() {
+  const openTarget = (hash: string) => {
+    const target = document.getElementById(hash.slice(1));
+    const details = target?.closest<HTMLDetailsElement>('details[data-gf-extra]');
+    if (details) details.open = true;
+  };
+  openTarget(location.hash);
+  window.addEventListener('hashchange', () => openTarget(location.hash));
+  document.querySelector('.gf')?.addEventListener('click', event => {
+    const href = (event.target as Element).closest('a')?.getAttribute('href');
+    if (href?.startsWith('#')) openTarget(href);
+  });
+}
+
 function setupRails() {
   const rails = [...document.querySelectorAll<HTMLElement>('[data-gf-rail]')];
   const focusable = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -260,6 +275,7 @@ function setupRails() {
     }
   };
   update();
+  document.querySelectorAll('details[data-gf-extra]').forEach(details => details.addEventListener('toggle', update));
   let frame = 0;
   window.addEventListener('resize', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); });
 }

@@ -20,7 +20,7 @@ const vi = lang === 'vi';
     {!compact && <p class="product-unit">{copy.unit}</p>}
     <div class="product-card-bottom">
       <p class="product-price"><span>{vi ? 'Giá tham khảo' : 'Indicative price'}</span><strong>{formatPrice(product.price, lang)}</strong></p>
-      <p class="product-stock" data-stock-slug={product.slug} data-stock="unknown">{stockLabel('unknown', lang)}</p>
+      <p class="product-stock" data-stock-slug={product.slug} data-stock="unknown" data-status="unknown">{stockLabel('unknown', lang)}</p>
       <a class="quiet-link stock-inquiry" data-stock-inquiry href={`${contactPath(lang)}?product=${product.slug}#connect`} aria-label={vi ? `Hỏi về ${copy.name}` : `Ask about ${copy.name}`}>{vi ? 'Hỏi về sản phẩm' : 'Ask about this product'}</a>
     </div>
   </div>

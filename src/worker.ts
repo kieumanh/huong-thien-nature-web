@@ -3,11 +3,15 @@ import { onRequest as handleContact } from '../functions/api/contact.ts';
 import { onRequestGet as handleContactConfig } from '../functions/api/contact-config.ts';
 import { json } from '../functions/_lib/contact.ts';
 import { commentsApi, moderationApi } from './data/article-comments.ts';
-import { deliverCommentNotifications, type CommentEnv } from './comments/email.ts';
+import { commentSecret, deliverCommentNotifications, type CommentEnv } from './comments/email.ts';
 import { handleArticleComments, handleCommentModeration, type CommentContext } from './comments/routes.ts';
+import { enquiryConfirmApi, enquiryEventsApi } from './data/enquiry-progress.ts';
+import { confirmEnquiry, trackEnquiry } from './enquiry-progress.ts';
 
 interface WorkerEnv extends CommentEnv {
-  /** Optional override of the Zen Flow Inventory public feed (https only). */
+  INVENTORY_CATALOGUE?: { readCatalogue(): Promise<unknown> };
+  ENQUIRY_EVENTS_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  /** Optional HTTPS feed for standalone previews without the service binding. */
   INVENTORY_FEED_URL?: string;
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
@@ -19,13 +23,19 @@ const MAX_FEED_BYTES = 512 * 1024;
 async function shopFeed(request: Request, env: WorkerEnv): Promise<Response> {
   const unavailable = () => json({ ok: false, code: 'unavailable' }, 503, { 'Cache-Control': 'no-store' });
   try {
-    const configured = env.INVENTORY_FEED_URL ? new URL(env.INVENTORY_FEED_URL) : null;
-    const target = configured?.protocol === 'https:' ? configured.href : DEFAULT_FEED_URL;
-    const upstream = await fetch(target, { headers: { Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(4000) });
-    if (!upstream.ok) { console.warn('shop-feed upstream response', upstream.status); return unavailable(); }
-    const body = await upstream.text();
-    if (body.length > MAX_FEED_BYTES) return unavailable();
-    const feed = normalizeFeed(JSON.parse(body));
+    let raw: unknown;
+    if (env.INVENTORY_CATALOGUE) {
+      raw = await env.INVENTORY_CATALOGUE.readCatalogue();
+    } else {
+      const configured = env.INVENTORY_FEED_URL ? new URL(env.INVENTORY_FEED_URL) : null;
+      const target = configured?.protocol === 'https:' ? configured.href : DEFAULT_FEED_URL;
+      const upstream = await fetch(target, { headers: { Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(4000) });
+      if (!upstream.ok) { console.warn('shop-feed upstream response', upstream.status); return unavailable(); }
+      const body = await upstream.text();
+      if (body.length > MAX_FEED_BYTES) return unavailable();
+      raw = JSON.parse(body);
+    }
+    const feed = normalizeFeed(raw);
     if (!feed) return unavailable();
     return new Response(request.method === 'HEAD' ? null : JSON.stringify(feed), {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60, stale-while-revalidate=300', 'X-Content-Type-Options': 'nosniff' },
@@ -60,8 +70,10 @@ const worker = {
 async function route(request: Request, env: WorkerEnv, pathname: string, ctx?: CommentContext): Promise<Response> {
   if (pathname === commentsApi) return handleArticleComments(request, env, ctx);
   if (pathname === moderationApi) return handleCommentModeration(request, env);
+  if (pathname === enquiryEventsApi) return trackEnquiry(request, env.COMMENTS_DB, env.ENQUIRY_EVENTS_LIMITER);
+  if (pathname === enquiryConfirmApi) return confirmEnquiry(request, { db: env.COMMENTS_DB, secret: commentSecret(env) });
   if (pathname === '/api/contact') {
-    return handleContact({ request, env });
+    return handleContact({ request, env, progress: { db: env.COMMENTS_DB, secret: commentSecret(env) } });
   }
 
   if (pathname === '/api/contact-config') {

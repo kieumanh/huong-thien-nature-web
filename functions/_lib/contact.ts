@@ -1,3 +1,5 @@
+import { contactInterests } from '../../src/data/contact.ts';
+
 export interface ContactEnv {
   RESEND_API_KEY?: string;
   CONTACT_TO_EMAIL?: string;
@@ -8,7 +10,7 @@ export interface ContactEnv {
   CONTACT_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
-export const interests = ['meditation', 'retreat', 'courses', 'membership', 'other'] as const;
+export const interests = contactInterests;
 export type Interest = (typeof interests)[number];
 
 export interface ContactPayload {
@@ -124,6 +126,7 @@ export async function readBody(request: Request, maxBytes = 32_768) {
 
 const interestNames: Record<Interest, string> = {
   meditation: 'Meditation / Thiền', retreat: 'Retreat', courses: 'Practice courses / Khóa thực hành',
+  tarot: 'Tarot 1:1', 'golden-frequency': 'The Golden Frequency / Tần Số Vàng', shop: 'Product enquiry / Hỏi mua sản phẩm',
   membership: 'Membership / Cộng đồng', other: 'Other / Nội dung khác',
 };
 

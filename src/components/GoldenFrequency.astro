@@ -67,7 +67,7 @@ const glyph = (petals: number, phase: number) => {
 };
 const petals = [6, 5, 7, 4, 3, 8];
 ---
-<main class="shell gf" id="main-content" tabindex="-1">
+<main class="shell gf" id="main-content" tabindex="-1" data-enquiry-offer="golden-frequency">
   <Breadcrumb {lang} current={copy.titleScript} parent={{ label: journeyPages.guidance[lang].title, href: journeyPath(lang, 'guidance') }} />
 
   <header class="gf-panel gf-hero">
@@ -76,8 +76,8 @@ const petals = [6, 5, 7, 4, 3, 8];
       <h1 id="gf-title"><span class="gf-title-script">{copy.titleScript}</span><span class="gf-title-line">{copy.titleLine}</span></h1>
       <p class="gf-lead">{copy.lead}</p>
       <div class="gf-actions">
-        <a class="button gf-button" href={supportZaloUrl}>{copy.quoteZalo} <Arrow /></a>
-        <a class="button gf-button--ghost" href="#quote">{copy.quoteForm}</a>
+        <a class="button gf-button" href="#quote">{copy.quoteForm} <Arrow /></a>
+        <a class="button gf-button--ghost" href={supportZaloUrl}>{copy.scheduleZalo}</a>
       </div>
       <ul class="gf-reassure" role="list">
         {copy.reassure.map(item => <li><GfIcon name="check" size={18} />{item}</li>)}
@@ -85,6 +85,7 @@ const petals = [6, 5, 7, 4, 3, 8];
       <dl class="gf-facts">
         {[...copy.facts, [priceLabel, copy.priceLabel]].map(([value, label]) => <div><dt>{label}</dt><dd data-gf-price={label === copy.priceLabel ? '' : undefined}>{value}</dd></div>)}
       </dl>
+      <p class="gf-price-note">{copy.scheduleNote}</p>
       <p class="gf-price-note" data-gf-note>{priced ? frequencyFeeNote(lang) : copy.priceNote}</p>
       <p class="gf-price-note gf-price-includes">{copy.priceNote}</p>
       {offer.endsAt && <div class="gf-countdown" data-gf-countdown data-ends={offer.endsAt} data-regular={regularLabel} data-ended={copy.countdown.endedNote} role="timer" aria-live="off">
@@ -183,6 +184,8 @@ const petals = [6, 5, 7, 4, 3, 8];
     </ol>
   </section>
 
+  <details class="gf-extra" data-gf-extra>
+    <summary>{copy.deeperPractice}</summary>
   <section class="gf-panel gf-section gf-frequencies" id="frequencies" aria-labelledby="gf-frequencies-title">
     <div class="gf-head" data-gf-reveal>
       <p class="gf-eyebrow">{copy.frequencies.eyebrow}</p>
@@ -273,6 +276,10 @@ const petals = [6, 5, 7, 4, 3, 8];
     </div>
   </section>
 
+  </details>
+
+  <details class="gf-extra" data-gf-extra>
+    <summary>{copy.openSelfCheck}</summary>
   <section class="gf-panel gf-section gf-checkup" id="self-check" aria-labelledby="gf-check-title">
     <div class="gf-head" data-gf-reveal>
       <p class="gf-eyebrow">{copy.selfCheck.eyebrow}</p>
@@ -281,6 +288,7 @@ const petals = [6, 5, 7, 4, 3, 8];
     </div>
     <FrequencySelfCheck {lang} />
   </section>
+  </details>
 
   <aside class="gf-band" aria-labelledby="gf-band-title" data-gf-reveal>
     <div>
@@ -337,6 +345,8 @@ const petals = [6, 5, 7, 4, 3, 8];
     </div>
   </section>
 
+  <details class="gf-extra" data-gf-extra>
+    <summary>{copy.deeperSources}</summary>
   <section class="gf-section" id="scientists" aria-labelledby="gf-scientists-title">
     <div class="gf-head" data-gf-reveal>
       <p class="gf-eyebrow">{copy.scientists.eyebrow}</p>
@@ -375,6 +385,8 @@ const petals = [6, 5, 7, 4, 3, 8];
       </details>
     </aside>
   </section>
+
+  </details>
 
   <section class="gf-section gf-host" aria-labelledby="gf-host-title" data-gf-reveal>
     <img src={meditationFounder.image} alt="" width="810" height="1080" loading="lazy" decoding="async" />
@@ -451,9 +463,9 @@ const petals = [6, 5, 7, 4, 3, 8];
   </section>
 </main>
 
-<aside class="gf-sticky" data-gf-sticky hidden aria-label={copy.stickyLabel}>
+<aside class="gf-sticky" data-gf-sticky data-enquiry-offer="golden-frequency" hidden aria-label={copy.stickyLabel}>
   <p><strong>{copy.stickyLabel}</strong><span>{copy.priceLabel}: <span data-gf-price>{priceLabel}</span></span></p>
-  <a class="button gf-button" href={supportZaloUrl}>{copy.stickyAction}</a>
+  <a class="button gf-button" href="#quote">{copy.stickyAction}</a>
 </aside>
 
 <script>

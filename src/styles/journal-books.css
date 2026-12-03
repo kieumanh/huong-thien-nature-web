@@ -305,3 +305,9 @@
   .book-chapter-controls__progress { grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; }
 }
 html[data-reading="on"] :is(.book-reader, .book-open-link, .book-chapter-controls) { display: none !important; }
+.book-closing-step {
+  padding: 1rem;
+  border-radius: var(--radius-input);
+  background: var(--surface-raised);
+}
+.book-closing-step p { margin: 0 0 .5rem; }
