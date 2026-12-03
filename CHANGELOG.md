@@ -1,3 +1,8 @@
+## 2.33.1 — Nối mạch nội dung trang Tarot
+
+- Dẫn từ tình huống người đọc mang đến sang lộ trình 90 phút, vai trò của người hướng dẫn và cách quan sát lá bài.
+- Viết gọn phần AI và đối thoại, bổ sung ví dụ công việc và lời nhắn hỏi lịch. Sửa liên kết đến phần Người đồng hành.
+
 ## 2.33.0 — Hoàn thiện năm sách Tản văn
 
 - Xuất bản 10 chương từng ghi Sắp viết và thêm một chương cho mỗi cuốn. Thư viện có 37 chương đọc được ở cả chế độ sách và Tản văn.

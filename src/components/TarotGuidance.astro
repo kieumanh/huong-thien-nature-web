@@ -98,7 +98,10 @@ const cardSource = 'https://commons.wikimedia.org/wiki/File:RWS_Tarot_01_Magicia
   </aside>
 
   <section class="guidance-section guidance-ai" id="human-guidance" aria-labelledby="human-guidance-title">
-    <h2 id="human-guidance-title" data-guidance-reveal>{copy.humanGuidance.title}</h2>
+    <header class="guidance-section-heading" data-guidance-reveal>
+      <h2 id="human-guidance-title">{copy.humanGuidance.title}</h2>
+      <p>{copy.humanGuidance.intro}</p>
+    </header>
     <div class="guidance-ai-options">
       {copy.humanGuidance.options.map(({ title, detail }) => <div class="zen-card guidance-ai-option" data-guidance-reveal>
         <h3>{title}</h3>
@@ -121,12 +124,13 @@ const cardSource = 'https://commons.wikimedia.org/wiki/File:RWS_Tarot_01_Magicia
     </div>
   </section>
 
-  <section class="guidance-section guidance-host" aria-labelledby="host-title" data-guidance-reveal>
+  <section class="guidance-section guidance-host" id="tarot-guide" aria-labelledby="host-title" data-guidance-reveal>
     <img src="/media/guidance/huong-thien-tarot.webp" alt={vi ? 'Hương Thiền cầm bốn lá bài Tarot.' : 'Hương Thiền holding four tarot cards.'} width="900" height="720" loading="lazy" decoding="async" />
     <div>
       <h2 id="host-title">{copy.hostTitle}</h2>
       <h3>{meditationFounder.name}</h3>
       <p>{copy.hostBio}</p>
+      <p>{copy.hostApproach}</p>
       <a class="quiet-link" href={journeyPath(lang, 'story')}>{copy.hostLink} <Arrow /></a>
       <details class="guidance-disclosure guidance-poem">
         <summary id="opening-title">{copy.poemTitle}</summary>
@@ -139,7 +143,10 @@ const cardSource = 'https://commons.wikimedia.org/wiki/File:RWS_Tarot_01_Magicia
   </section>
 
   <section class="guidance-section" id="reflection" aria-labelledby="connection-title">
-    <h2 id="connection-title" data-guidance-reveal>{copy.connectionTitle}</h2>
+    <header class="guidance-section-heading" data-guidance-reveal>
+      <h2 id="connection-title">{copy.connectionTitle}</h2>
+      <p>{copy.connectionIntro}</p>
+    </header>
     <div data-guidance-reveal><GuidanceSequence {lang} /></div>
   </section>
 

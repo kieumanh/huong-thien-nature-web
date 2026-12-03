@@ -110,6 +110,8 @@
 .guidance-jumps a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .18em; }
 .guidance-section { margin-top: clamp(1.85rem, 4.2vw, 3.6rem); }
 .guidance-section > h2 { margin-bottom: 1.1rem; }
+.guidance-section-heading { margin-bottom: 1.1rem; }
+.guidance-section-heading p { max-width: 62ch; margin-top: .55rem; color: var(--muted); }
 .guidance-benefits { display: grid; gap: .8rem; }
 .guidance-benefits li {
   min-width: 0;
@@ -297,7 +299,8 @@
 .guidance-invitation .quiet-link { color: var(--tarot-paper); }
 
 @media (max-width: 699px) {
-  #connection-title { text-align: center; }
+  #reflection .guidance-section-heading { text-align: center; }
+  #reflection .guidance-section-heading p { margin-inline: auto; }
 }
 @media (max-width: 560px) {
   .guidance-hero .guidance-actions > a { flex: 1 1 100%; text-align: center; }

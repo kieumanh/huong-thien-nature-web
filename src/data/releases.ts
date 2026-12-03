@@ -16,6 +16,12 @@ type Release = {
 
 export const releases: Release[] = [
   {
+    version: '2.33.1',
+    date: '2026-12-03',
+    vi: ['Nối mạch nội dung trang Tarot', 'Dẫn từ câu chuyện bạn mang đến sang lộ trình, vai trò người hướng dẫn và cách dùng lá bài. Phần AI gọn hơn, có ví dụ công việc và mẫu lời nhắn hỏi lịch.'],
+    en: ['A clearer path through the tarot page', 'Connects the story you bring with the session outline, the guide’s role and how the cards are used. The shorter AI section includes a work example, and the booking section offers a sample message.'],
+  },
+  {
     version: '2.33.0',
     date: '2026-12-02',
     vi: ['Hoàn thiện năm sách Tản văn', 'Mười chương từng ghi Sắp viết và năm chương bổ sung đã có thể đọc. Các bài mới có ảnh Pixabay, bài thực hành và năm minh họa động cho những nội dung cần nhìn từng bước.'],

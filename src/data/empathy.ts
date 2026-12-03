@@ -86,23 +86,23 @@ export function tarotEmpathy(lang: Language): EmpathyBlock {
     eyebrow: vi ? 'Tụi mình hiểu' : 'We understand',
     title: vi ? 'Những lúc bạn có thể cần một buổi lắng nghe' : 'Times when a listening session may help',
     intro: vi
-      ? 'Người tìm đến buổi Tarot 1:1 hiếm khi chỉ muốn biết “chuyện gì sẽ xảy ra”. Thường là họ đang mang một điều khó nói, và mong có một không gian an toàn để nghe chính mình rõ hơn.'
-      : 'People who book a 1:1 tarot session rarely just want to know “what will happen”. More often they carry something hard to say and hope for a safe space to hear themselves more clearly.',
+      ? 'Có những chuyện mình nghĩ mãi mà vẫn thấy vướng. Buổi Tarot 1:1 có thể bắt đầu từ một chuyện như vậy.'
+      : 'Some situations stay on your mind. A one-to-one tarot session can begin with one you would like to revisit.',
     cards: vi ? [
-      { feeling: 'Rối giữa nhiều lựa chọn, nghĩ mãi vẫn quay về chỗ cũ.', understanding: 'Khi suy nghĩ chỉ chạy trong đầu, nó dễ thành vòng lặp. Nói ra thành lời giúp mình thấy rõ từng phía.', step: 'Một buổi gặp diễn ra thế nào', href: '#session' },
-      { feeling: 'Một mối quan hệ làm bạn mệt, mà không biết kể với ai.', understanding: 'Câu chuyện của bạn được giữ kín, và bạn chọn kể đến đâu. Không ai phán xét bạn ở đây.', step: 'Lắng nghe bởi một con người', href: '#human-guidance' },
-      { feeling: 'Mất phương hướng sau một biến cố: chia tay, mất việc, mất người thân.', understanding: 'Buổi trò chuyện không vội đưa lời khuyên. Trước hết là thừa nhận điều bạn đang trải qua là thật và khó.', step: 'Những câu hỏi thường gặp', href: '#faq' },
-      { feeling: 'Muốn hiểu mình hơn nhưng ngại tâm sự với người quen.', understanding: 'Đôi khi một người ngoài, lắng nghe không vội, lại giúp mình nói được những điều chưa từng nói.', step: 'Gặp người đồng hành', href: '#reflection' },
-      { feeling: 'Từng xem bói và thấy bất an hơn sau đó.', understanding: 'Ở đây tarot không dùng để phán số phận. Không có lời đoán gây sợ; lá bài chỉ là điểm tựa để chiêm nghiệm, quyết định luôn là của bạn.', step: 'So sánh hai khóa', href: '#compare' },
+      { feeling: 'Rối giữa nhiều lựa chọn, nghĩ mãi vẫn quay về chỗ cũ.', understanding: 'Kể lại một việc gần đây có thể giúp bạn gọi tên điều mình đang cân nhắc.', step: 'Một buổi gặp diễn ra thế nào', href: '#session' },
+      { feeling: 'Một mối quan hệ làm bạn mệt, mà không biết kể với ai.', understanding: 'Bạn tự chọn điều muốn kể. Những gì bạn chia sẻ được giữ kín.', step: 'Cách Hương Thiền lắng nghe', href: '#human-guidance' },
+      { feeling: 'Mất phương hướng sau một biến cố như chia tay, mất việc hoặc mất người thân.', understanding: 'Bạn có thể dành thời gian để gọi tên điều mình đang trải qua.', step: 'Những câu hỏi thường gặp', href: '#faq' },
+      { feeling: 'Muốn hiểu mình hơn nhưng ngại tâm sự với người quen.', understanding: 'Có người lắng nghe và cho bạn thời gian để tìm lời.', step: 'Gặp người đồng hành', href: '#tarot-guide' },
+      { feeling: 'Từng xem bói và thấy bất an hơn sau đó.', understanding: 'Lá bài gợi liên tưởng để bạn nhìn lại những lựa chọn đang có.', step: 'Xem cách dùng lá bài', href: '#reflection' },
     ] : [
-      { feeling: 'Torn between choices, thinking in circles.', understanding: 'Thoughts that stay in the head easily loop. Putting them into words helps you see each side.', step: 'How a session works', href: '#session' },
-      { feeling: 'A relationship is wearing you out and you have no one to tell.', understanding: 'Your story stays private and you choose how much to share. No one judges you here.', step: 'Listened to by a person', href: '#human-guidance' },
-      { feeling: 'Lost after a change: a break-up, a lost job, a death.', understanding: 'The conversation does not rush to advise. First it acknowledges that what you are going through is real and hard.', step: 'Common questions', href: '#faq' },
-      { feeling: 'Wanting to understand yourself but hesitant to confide in people you know.', understanding: 'Sometimes an outsider who listens without hurry helps you say what you have never said.', step: 'Meet your companion', href: '#reflection' },
-      { feeling: 'You once had a fortune reading and felt more anxious afterwards.', understanding: 'Here tarot is not used to pronounce fate. There are no frightening predictions; cards are a support for reflection and decisions stay yours.', step: 'Compare the two courses', href: '#compare' },
+      { feeling: 'Torn between choices, thinking in circles.', understanding: 'Describing one recent moment can help you see what you are weighing.', step: 'How a session works', href: '#session' },
+      { feeling: 'A relationship is wearing you out and you have no one to tell.', understanding: 'What you share is private, and you decide how much to say.', step: 'How Hương Thiền listens', href: '#human-guidance' },
+      { feeling: 'Lost after a change such as a break-up, losing a job or losing someone.', understanding: 'You can take time to name what you are going through.', step: 'Common questions', href: '#faq' },
+      { feeling: 'Wanting to understand yourself but hesitant to confide in people you know.', understanding: 'Someone can listen and give you time to find the words.', step: 'Meet your guide', href: '#tarot-guide' },
+      { feeling: 'You once had a fortune reading and felt more anxious afterwards.', understanding: 'In the session, images prompt reflection on the choices you have now.', step: 'See how the cards are used', href: '#reflection' },
     ],
-    closing: vi ? 'Bạn không cần chuẩn bị gì đặc biệt. Chỉ cần mang theo điều đang ở trong lòng, và sự cởi mở để lắng nghe chính mình.' : 'You do not need to prepare anything special. Bring what is on your heart and an openness to listen to yourself.',
-    action: { label: vi ? 'Đặt một buổi trò chuyện' : 'Book a conversation', href: '#booking' },
+    closing: vi ? 'Bạn có thể bắt đầu từ điều dễ nói nhất.' : 'Start with the part that feels easiest to talk about.',
+    action: { label: vi ? 'Xem bạn có thể mang gì về' : 'See what you might take away', href: '#benefits' },
     care: vi ? careVi.replace('Thiền và những gì tụi mình chia sẻ là người bạn đồng hành', 'Buổi Tarot là không gian chiêm nghiệm') : careEn.replace('Meditation and what we share are companions on the way', 'A tarot session is a space for reflection'),
   };
 }
