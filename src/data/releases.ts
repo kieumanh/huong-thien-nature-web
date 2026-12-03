@@ -16,12 +16,6 @@ type Release = {
 
 export const releases: Release[] = [
   {
-    version: '2.34.1',
-    date: '2026-12-03',
-    vi: ['Tự quan sát trong khóa Tần Số Vàng', 'Ví dụ nhận góp ý nối năm dạng tần số với bản đồ tự định vị và nhật ký tuần. Có thể mở riêng từng hồ sơ tác giả và đọc nguồn tham khảo.'],
-    en: ['Self-observation in The Golden Frequency', 'An example about feedback connects the five kinds of frequency with the self-check and weekly journal. Each author profile opens separately with its references.'],
-  },
-  {
     version: '2.34.0',
     date: '2026-12-03',
     vi: ['Kết nối kho và làm rõ đường đi đến liên hệ', 'Cửa hàng đọc danh mục kho đã công bố. Website đo riêng các bước liên hệ, làm rõ cách đặt lịch Tarot và nhận lịch Tần Số Vàng. Cuối mỗi sách có một bước thực hành hoặc đọc tiếp.'],

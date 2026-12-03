@@ -1,8 +1,3 @@
-## 2.34.1 — Tự quan sát và thực hành trong khóa Tần Số Vàng
-
-- Thêm ví dụ nhận ra phản ứng quen qua năm dạng tần số. Nối cách đáp lại với bản đồ tự định vị và nhật ký tuần.
-- Thu gọn hồ sơ sáu tác giả để người đọc mở từng mục khi cần. Giữ đường dẫn đến tư liệu tham khảo.
-
 ## 2.34.0 — Kết nối kho và làm rõ đường đi đến liên hệ
 
 - Kết nối riêng đến danh mục kho đã công bố. Cửa hàng hiển thị rõ tình trạng tồn, danh mục trống và danh mục tham khảo khi mất đồng bộ.
