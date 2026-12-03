@@ -1,6 +1,10 @@
 import { albumPhotos, albumPhotoSrc } from './album.ts';
 import { chapterPhotos } from './library-chapters/photos.ts';
 
+export const articleCoverSrcset: Record<string, string> = {
+  '/media/pixabay-7553795.webp': '/media/pixabay-7553795-640.webp 640w, /media/pixabay-7553795.webp 1200w',
+};
+
 // Pixabay source pages and intrinsic dimensions for the locally hosted photographs.
 const pixabayPhotos: Record<string, { source?: string; width: number; height: number }> = {
   '/media/huong-ben-ho.webp': { width: 1120, height: 630 },

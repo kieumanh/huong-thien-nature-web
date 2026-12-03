@@ -10,6 +10,7 @@ export type FeedProduct = {
   image: string; blurb: string; season: string; keywords: string[];
 };
 export type ShopFeed = {
+  schema: 1;
   announcement: { text: string; tone: 'info' | 'warn' | 'success' } | null;
   season: { name: string; note: string } | null;
   products: FeedProduct[]; updated: string | null;
@@ -50,7 +51,7 @@ export function normalizeFeed(raw: unknown): ShopFeed | null {
     });
   }
   const updated = typeof data.updated === 'string' && !Number.isNaN(Date.parse(data.updated)) ? data.updated : null;
-  return { announcement, season, products, updated };
+  return { schema: 1, announcement, season, products, updated };
 }
 
 export const statusText = (status: FeedStatus, lang: Language): string => ({

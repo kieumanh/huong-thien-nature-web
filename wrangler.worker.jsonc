@@ -5,6 +5,12 @@
   "compatibility_date": "2026-10-07",
   "keep_vars": true,
   "vars": { "CONTACT_TO_EMAIL": "huongthiennature@gmail.com" },
+  "services": [
+    { "binding": "INVENTORY_CATALOGUE", "service": "htn-catalogue-bridge", "entrypoint": "Catalogue" }
+  ],
+  "ratelimits": [
+    { "name": "ENQUIRY_EVENTS_LIMITER", "namespace_id": "23401", "simple": { "limit": 30, "period": 60 } }
+  ],
   "d1_databases": [
     {
       "binding": "COMMENTS_DB",

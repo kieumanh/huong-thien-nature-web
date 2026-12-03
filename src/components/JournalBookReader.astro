@@ -2,7 +2,7 @@
 import type { Language } from '../data/site';
 import { articlePath } from '../data/articles';
 import { bookChapterPath, bookForArticle, bookPath, bookViewData, chaptersFor, isPublishedChapter } from '../data/journal-books';
-import { booksCopy } from '../data/journal-books-copy';
+import { bookClosingStep, booksCopy } from '../data/journal-books-copy';
 import Arrow from './Arrow.astro';
 import BookProgress from './BookProgress.astro';
 import BookChapterTimeline from './BookChapterTimeline.astro';
@@ -18,6 +18,7 @@ const index = published.findIndex(chapter => chapter.article.slug === slug);
 const current = published[index];
 const previous = published[index - 1];
 const next = published[index + 1];
+const closingStep = book && current && !next ? bookClosingStep(book.id, lang) : null;
 const viewData = book ? bookViewData(book, lang, chapters) : {};
 ---
 <div
@@ -69,6 +70,10 @@ const viewData = book ? bookViewData(book, lang, chapters) : {};
             <span><small>{t.previous}</small>{previous.title}</span><Arrow />
           </a>}
         </nav>}
+        {closingStep && <div class="book-closing-step">
+          <p>{closingStep.description}</p>
+          <a class="quiet-link" href={closingStep.href}>{closingStep.label} <Arrow /></a>
+        </div>}
         <div class="book-chapter-controls__links">
           <a class="quiet-link" href={bookPath(lang, book)}>{t.backToBook}</a>
           <a class="quiet-link" href={articlePath(lang, slug)}>{t.viewInJournal}</a>

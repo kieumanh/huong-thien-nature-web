@@ -18,7 +18,7 @@ const related = products.filter(item => item.slug !== product.slug).sort((a, b) 
 ---
 <BaseLayout lang={lang} title={`${copy.name} | ${vi ? 'Cửa hàng' : 'Shop'} Hương Thiền Nature`} description={copy.description} alternatePath={alternatePath} image={product.image}>
   <Header lang={lang} alternatePath={alternatePath} />
-  <main id="main-content" tabindex="-1" class="shop-page product-page">
+  <main id="main-content" tabindex="-1" class="shop-page product-page" data-enquiry-offer="shop">
     <div class="shell">
       <Breadcrumb {lang} current={copy.name} parent={{ label: vi ? 'Cửa hàng' : 'Shop', href: shopPath(lang) }} />
       <article class="product-overview">
@@ -28,7 +28,7 @@ const related = products.filter(item => item.slug !== product.slug).sort((a, b) 
           <p class="product-detail-subtitle">{copy.subtitle}</p>
           <p class="product-description">{copy.description}</p>
           <p class="product-unit">{copy.unit}</p>
-          <p class="product-stock" data-stock-slug={product.slug} data-stock="unknown">{stockLabel('unknown', lang)}</p>
+          <p class="product-stock" data-stock-slug={product.slug} data-stock="unknown" data-status="unknown">{stockLabel('unknown', lang)}</p>
           <ul class="product-keywords" aria-label={vi ? 'Từ khóa sản phẩm' : 'Product keywords'}>{product.keywords[lang].map(keyword => <li><a href={`${vi ? '/vi/timkiem/' : '/en/search/'}?q=${encodeURIComponent(keyword)}`}>{keyword}</a></li>)}</ul>
           <p class="product-price product-detail-price"><span>{vi ? 'Giá tham khảo' : 'Indicative price'}</span><strong>{formatPrice(product.price, lang)}</strong></p>
           <p class="shop-demo-note">{vi ? 'Giá và quy cách cần được Hương Thiền xác nhận trước khi đặt mua.' : 'Price and pack size must be confirmed by Hương Thiền before purchase.'}</p>

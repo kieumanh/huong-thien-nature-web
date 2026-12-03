@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { contentSecurityPolicy, headerBlock, inlineScriptHashes, permissionsPolicy, turnstileHost } from '../scripts/secure-headers.mjs';
+import { contentSecurityPolicy, headerBlock, inlineScriptHashes, permissionsPolicy, turnstileHost, webAnalyticsHost } from '../scripts/secure-headers.mjs';
 
 const page = (scripts) => `<!doctype html><html><head>${scripts}</head><body></body></html>`;
 
@@ -13,11 +13,12 @@ test('only inline executable scripts are hashed', () => {
   for (const hash of hashes) assert.match(hash, /^'sha256-[A-Za-z0-9+/]{43}='$/);
 });
 
-test('the policy blocks everything except self, hashed scripts and Turnstile', () => {
+test('the policy permits the exact Turnstile and Web Analytics script origins', () => {
   const csp = contentSecurityPolicy(["'sha256-AAAA'"]);
   const directives = Object.fromEntries(csp.split('; ').map(part => [part.split(' ')[0], part.split(' ').slice(1)]));
   assert.deepEqual(directives['default-src'], ["'self'"]);
-  assert.deepEqual(directives['script-src'], ["'self'", "'sha256-AAAA'", turnstileHost]);
+  assert.deepEqual(directives['script-src'], ["'self'", "'sha256-AAAA'", turnstileHost, webAnalyticsHost]);
+  assert.deepEqual(directives['connect-src'], ["'self'", turnstileHost]);
   assert(!csp.includes("'unsafe-eval'") && !directives['script-src'].includes("'unsafe-inline'"), 'scripts never get unsafe-inline/eval');
   assert.deepEqual(directives['object-src'], ["'none'"]);
   assert.deepEqual(directives['base-uri'], ["'self'"]);

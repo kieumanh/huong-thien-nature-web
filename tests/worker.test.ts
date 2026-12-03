@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import worker from '../src/worker.ts';
+import type { CommentsDatabase } from '../src/comments/storage.ts';
+import { normalizeFeed } from '../src/data/shop-feed.ts';
+import { confirmationLink } from '../src/enquiry-progress.ts';
 
 const unusedAssets = {
   async fetch() {
@@ -66,11 +71,84 @@ test('shop feed is proxied server-side, whitelisted, cached briefly and never le
   assert.match(response.headers.get('cache-control') ?? '', /max-age=60/);
   const wire = await response.text();
   const feed = JSON.parse(wire);
+  assert.deepEqual(normalizeFeed(feed), feed, 'the browser can read the normalized response');
   assert.deepEqual(feed.products.map((product: { id: string }) => product.id), ['p1', 'p2']);
   assert.equal(feed.products[1].price, null, 'contact-only items expose no price');
   assert.equal(feed.products[1].image, '', 'non-https images are dropped');
   for (const secret of ['42000', 'SECRET', 'lots', 'cost', 'sku']) assert(!wire.includes(secret), `leaked ${secret}`);
   assert.equal(feed.announcement.text, 'Giao hàng thứ Bảy');
+});
+
+test('the inventory service distinguishes a published empty catalogue from an outage', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('external network'); });
+  const request = new Request('https://example.test/api/shop-feed');
+  const bridge = { async readCatalogue() { return { schema: 1, products: [] }; } };
+  const response = await worker.fetch(request, { ASSETS: unusedAssets, INVENTORY_CATALOGUE: bridge });
+  assert.equal(response.status, 200);
+  assert.equal(normalizeFeed(await response.json())?.products.length, 0);
+  t.mock.method(bridge, 'readCatalogue', async () => { throw new Error('inventory unavailable'); });
+  assert.equal((await worker.fetch(request, { ASSETS: unusedAssets, INVENTORY_CATALOGUE: bridge })).status, 503);
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('enquiry counters record separate steps and confirm an accepted contact once', async (t) => {
+  const sql = new DatabaseSync(':memory:');
+  sql.exec(readFileSync(new URL('../migrations/0002_enquiry_events.sql', import.meta.url), 'utf8'));
+  const db: CommentsDatabase = {
+    prepare(query) {
+      const prepared = sql.prepare(query);
+      let parameters: (string | number | null)[] = [];
+      return {
+        bind(...values) { parameters = values; return this; },
+        async first<T>() { return (prepared.get(...parameters) ?? null) as T | null; },
+        async all<T>() { return { results: prepared.all(...parameters) as T[] }; },
+        async run() { return prepared.run(...parameters); },
+      };
+    },
+  };
+  const secret = '1'.repeat(64);
+  const env = {
+    ASSETS: unusedAssets, COMMENTS_DB: db, COMMENT_MODERATION_SECRET: secret,
+    ENQUIRY_EVENTS_LIMITER: { async limit() { return { success: true }; } },
+    CONTACT_FROM_EMAIL: 'studio@example.test', CONTACT_TO_EMAIL: 'team@example.test',
+    TURNSTILE_SITE_KEY: 'site-test', TURNSTILE_SECRET_KEY: 'secret-test', RESEND_API_KEY: 'provider-test',
+  };
+  const origin = 'https://example.test';
+  const post = (path: string, body: object) => worker.fetch(new Request(origin + path, {
+    method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(body),
+  }), env);
+  try {
+    assert.equal((await post('/api/enquiry-events', { step: 'view', offer: 'tarot' })).status, 204);
+    assert.equal((await post('/api/enquiry-events', { step: 'channel', offer: 'tarot', channel: 'zalo' })).status, 204);
+    assert.equal((await post('/api/enquiry-events', { step: 'confirmed', offer: 'tarot' })).status, 422);
+    const id = '2a5a7271-60c8-4c86-b9fc-87de2f087651';
+    const link = new URL(await confirmationLink(new URL(origin), id, 'en', secret));
+    const body = Object.fromEntries(new URLSearchParams(link.hash.slice(1)));
+    assert.equal(link.search, '');
+    assert.equal((await post('/api/confirm-enquiry', body)).status, 404);
+    t.mock.method(globalThis, 'fetch', async (target: string, options: RequestInit) => {
+      if (target === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
+        return Response.json({ success: true, hostname: 'example.test', action: 'contact' });
+      }
+      assert.equal(target, 'https://api.resend.com/emails');
+      const mail = JSON.parse(String(options.body));
+      assert.match(mail.subject, /Tarot 1:1/);
+      assert.ok(mail.text.includes(link.href));
+      return Response.json({ id: 'provider-receipt' });
+    });
+    const form = {
+      name: 'Example Visitor', email: 'visitor@example.test', interest: 'tarot', message: 'I would like to ask about a session.',
+      language: 'en', consent: true, website: '', turnstileToken: 'test-token', requestId: id,
+    };
+    assert.equal((await post('/api/contact', form)).status, 200);
+    assert.equal((await post('/api/contact', form)).status, 200);
+    assert.equal((await post('/api/confirm-enquiry', body)).status, 200);
+    assert.equal((await post('/api/confirm-enquiry', body)).status, 200);
+    const events = sql.prepare('SELECT step, offer, channel FROM enquiry_events ORDER BY rowid').all();
+    assert.deepEqual(events.map(row => [row.step, row.offer, row.channel]), [
+      ['view', 'tarot', null], ['channel', 'tarot', 'zalo'], ['accepted', 'tarot', 'form'], ['confirmed', 'tarot', 'form'],
+    ]);
+  } finally { sql.close(); }
 });
 
 test('shop feed honours an https override, rejects http overrides, and fails soft', async (t) => {

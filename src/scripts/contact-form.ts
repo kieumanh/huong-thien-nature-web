@@ -1,18 +1,23 @@
 import { contactCopy } from '../data/contact';
 import { loadTurnstile } from './turnstile';
 
-const enquiryTopics: Record<string, { vi: string; en: string; interest: 'courses' | 'other' }> = {
+const enquiryTopics = {
   tarot: {
     vi: 'Tôi muốn đặt lịch buổi Tarot tâm lý học 1:1 (90 phút) và hỏi về hình thức gặp.',
     en: 'I would like to book the 1:1 tarot reflection session (90 minutes) and ask about the format.',
-    interest: 'other',
+    interest: 'tarot',
   },
   'tan-so-vang': {
     vi: 'Tôi muốn đăng ký khóa Tần Số Vàng: lịch khai giảng gần nhất và hình thức học.',
     en: 'I would like to enrol in The Golden Frequency course: the next start date and format.',
-    interest: 'courses',
+    interest: 'golden-frequency',
   },
-};
+  shop: {
+    vi: 'Tôi muốn hỏi về sản phẩm trong cửa hàng và tình trạng hàng.',
+    en: 'I would like to ask about products in the shop and their availability.',
+    interest: 'shop',
+  },
+} as const;
 
 const form = document.querySelector<HTMLFormElement>('#interest-form');
 if (form) void setup(form);
@@ -32,7 +37,7 @@ async function setup(form: HTMLFormElement) {
   // "topic" is an allow-list of known enquiry topics (never free text) so a shared link cannot inject content.
   // An embedded form may carry its own topic (data-topic); a ?topic= link takes precedence.
   const topic = params.get('topic') || form.dataset.topic || '';
-  const prefill = enquiryTopics[topic];
+  const prefill = Object.hasOwn(enquiryTopics, topic) ? enquiryTopics[topic as keyof typeof enquiryTopics] : undefined;
   if (prefill) {
     const message = form.querySelector<HTMLTextAreaElement>('[name="message"]');
     const interest = form.querySelector<HTMLSelectElement>('[name="interest"]');
@@ -49,7 +54,7 @@ async function setup(form: HTMLFormElement) {
     const interest = form.querySelector<HTMLSelectElement>('[name="interest"]');
     if (name && message && !message.value) {
       message.value = lang === 'vi' ? `Tôi muốn hỏi thêm về sản phẩm ${name}.` : `I would like to ask about ${name}.`;
-      if (interest) interest.value = 'other';
+      if (interest) interest.value = 'shop';
     }
   }
   let token = '';

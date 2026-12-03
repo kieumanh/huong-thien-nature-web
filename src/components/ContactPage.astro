@@ -34,7 +34,7 @@ const schema = {
 <BaseLayout {lang} {title} {description} {alternatePath}>
   <Header {lang} {alternatePath} />
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
-  <main id="main-content" class="section contact" tabindex="-1">
+  <main id="main-content" class="section contact" tabindex="-1" data-enquiry-contact>
     <div class="shell"><Breadcrumb {lang} current={vi ? 'Liên hệ' : 'Contact'} /></div>
     <div class="shell contact-grid">
       <div>

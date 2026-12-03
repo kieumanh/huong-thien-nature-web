@@ -1,6 +1,7 @@
 import { configured, type ContactEnv } from '../../functions/_lib/contact.ts';
 import { moderationPage, type ModerationAction } from '../data/article-comments.ts';
 import { commentArticle, commentColumns, type CommentRow, type CommentsDatabase } from './storage.ts';
+import { signAction, verifyAction } from '../signed-action.ts';
 
 export interface CommentEnv extends ContactEnv {
   COMMENTS_DB?: CommentsDatabase;
@@ -10,7 +11,6 @@ export interface CommentEnv extends ContactEnv {
 
 const siteOrigin = 'https://huongthiennature.com';
 const secretPattern = /^[a-f0-9]{64}$/;
-const encoder = new TextEncoder();
 const maxAttempts = 12;
 const buttons = [
   { action: 'approve', label: 'Duyệt', background: '#243f32', color: '#fffdf7' },
@@ -27,23 +27,12 @@ export function commentsConfigured(env: CommentEnv) {
   return Boolean(env.COMMENTS_DB && commentSecret(env) && configured(env, env.COMMENT_ADMIN_EMAIL ?? ''));
 }
 
-function signable(id: string) {
-  return encoder.encode(`huong-thien-nature:article-comment:${id}`);
+export function signModerationToken(id: string, secret: string) {
+  return signAction('article-comment', id, secret);
 }
 
-async function moderationKey(secret: string, usage: KeyUsage) {
-  return crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [usage]);
-}
-
-export async function signModerationToken(id: string, secret: string) {
-  const signature = await crypto.subtle.sign('HMAC', await moderationKey(secret, 'sign'), signable(id));
-  return Array.from(new Uint8Array(signature), value => value.toString(16).padStart(2, '0')).join('');
-}
-
-export async function verifyModerationToken(id: string, token: string, secret: string) {
-  if (!secretPattern.test(token)) return false;
-  const signature = Uint8Array.from(token.match(/../g)!, value => Number.parseInt(value, 16));
-  return crypto.subtle.verify('HMAC', await moderationKey(secret, 'verify'), signature, signable(id));
+export function verifyModerationToken(id: string, token: string, secret: string) {
+  return verifyAction('article-comment', id, token, secret);
 }
 
 function escapeHtml(value: string) {

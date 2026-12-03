@@ -1,6 +1,6 @@
 ---
 import { articleAnswers } from "../../../data/article-answers";
-import { articlePhotos } from "../../../data/article-photos";
+import { articleCoverSrcset, articlePhotos } from "../../../data/article-photos";
 import { articleIllustrations } from '../../../data/editorial-illustrations';
 import { figuresFor } from '../../../data/article-figures';
 import AuthorProfile from '../../../components/AuthorProfile.astro';
@@ -109,7 +109,7 @@ const schema = {
         <p class="article-status" role="status" aria-live="polite" data-article-status></p>
       </header>
       <JournalBookReader {lang} slug={article.slug}>
-        <figure slot="cover" class:list={["shell article-cover", { "article-cover--portrait": articlePhotos[article.image].height > articlePhotos[article.image].width }]}><img src={article.image} alt={content.imageAlt} width={articlePhotos[article.image].width} height={articlePhotos[article.image].height} fetchpriority="high" /><figcaption>{articlePhotos[article.image].source ? <a href={articlePhotos[article.image].source}>{lang === 'vi' ? 'Ảnh trên Pixabay' : 'Photo on Pixabay'}</a> : 'Hương Thiền Nature'}</figcaption></figure>
+        <figure slot="cover" class:list={["shell article-cover", { "article-cover--portrait": articlePhotos[article.image].height > articlePhotos[article.image].width }]}><img src={article.image} srcset={articleCoverSrcset[article.image]} sizes={articleCoverSrcset[article.image] ? "(min-width: 840px) 780px, calc(100vw - 2rem)" : undefined} alt={content.imageAlt} width={articlePhotos[article.image].width} height={articlePhotos[article.image].height} fetchpriority="high" /><figcaption>{articlePhotos[article.image].source ? <a href={articlePhotos[article.image].source}>{lang === 'vi' ? 'Ảnh trên Pixabay' : 'Photo on Pixabay'}</a> : 'Hương Thiền Nature'}</figcaption></figure>
         <p class="article-introduction">{content.introduction}</p>
         {content.sections.length >= 3 && <section class="article-toc reading-section">
           <h2 class="reading-heading">{vi ? 'Mục lục bài viết' : 'In this article'}</h2>

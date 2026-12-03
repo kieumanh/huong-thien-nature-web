@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const turnstileHost = 'https://challenges.cloudflare.com';
+export const webAnalyticsHost = 'https://static.cloudflareinsights.com';
 
 export function inlineScriptHashes(htmlDocuments) {
   const hashes = new Set();
@@ -25,7 +26,7 @@ export function inlineScriptHashes(htmlDocuments) {
 export function contentSecurityPolicy(hashes) {
   return [
     "default-src 'self'",
-    `script-src 'self' ${hashes.join(' ')} ${turnstileHost}`.replace(/ {2,}/g, ' '),
+    `script-src 'self' ${hashes.join(' ')} ${turnstileHost} ${webAnalyticsHost}`.replace(/ {2,}/g, ' '),
     // Astro emits scoped <style> blocks and style="" attributes; styles cannot run script.
     "style-src 'self' 'unsafe-inline'",
     // Product photos from the live shop feed are https-only images.
@@ -45,6 +46,7 @@ export function contentSecurityPolicy(hashes) {
 export const permissionsPolicy = ['accelerometer', 'camera', 'geolocation', 'gyroscope', 'magnetometer', 'microphone', 'payment', 'usb'].map(name => `${name}=()`).join(', ');
 
 export function headerBlock(csp) {
+  const privateCsp = csp.replace(` ${webAnalyticsHost}`, '');
   return [
     '',
     '/*',
@@ -53,6 +55,12 @@ export function headerBlock(csp) {
     `  Permissions-Policy: ${permissionsPolicy}`,
     '  Cross-Origin-Opener-Policy: same-origin',
     '  X-Permitted-Cross-Domain-Policies: none',
+    '',
+    // Staff confirmation links carry their token in the URL fragment.
+    '/quan-ly-binh-luan/',
+    `  Content-Security-Policy: ${privateCsp}`,
+    '/xac-nhan-lien-he/',
+    `  Content-Security-Policy: ${privateCsp}`,
     '',
     // Content-hashed build output never changes under the same URL.
     '/_astro/*',

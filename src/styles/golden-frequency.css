@@ -1,5 +1,21 @@
 /* Tần Số Vàng / The Golden Frequency — energy, creativity, wisdom and abundance.
    Night-sky panels with gold light alternate with the site's paper surfaces; both follow the day/night sky. */
+.gf-extra {
+  margin-block: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--gf-line);
+  border-radius: var(--radius-card);
+}
+.gf-extra > summary {
+  padding: .85rem 1.15rem;
+  line-height: 1.6;
+  color: var(--gf-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.gf-extra > .gf-section {
+  margin: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+}
 .gf {
   --gf-night: #100c24;
   --gf-deep: #1a1338;
